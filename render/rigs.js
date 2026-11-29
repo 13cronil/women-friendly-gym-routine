@@ -16,43 +16,50 @@ export function flatBench(st, { x = -0.17, y = 0.4, length = 1.24, width = 0.4 }
   }
 }
 
-export function seatedBench(st) {
-  flatBench(st, { x: -0.03, y: 0.44, length: 0.58, width: 0.44 });
-  const back = box(st, 0.1, 0.82, 0.46, st.mats.pad, 0.035);
-  back.position.set(-0.27, 0.87, 0);
-  back.rotation.z = -0.08;
-  const support = box(st, 0.05, 0.64, 0.08, st.mats.graphite, 0.01);
-  support.position.set(-0.25, 0.67, 0);
+// Adjustable bench: horizontal seat plus a backrest hinged at one end of it.
+// hinge: x of the hinge; the backrest centre-line starts at (hingeX, seatTop + 0.035).
+// seatDir: +1/-1, the direction the seat extends from the hinge along X.
+// backDir: +1/-1, the X direction the backrest rises towards; angle: backrest angle from the floor (rad).
+export function adjustableBench(st, { hingeX, seatTop = 0.46, seatLen = 0.55, seatDir = 1, backDir = -1, angle = 1.4, backLen = 0.8, width = 0.28 }) {
+  const m = st.mats, t = 0.07;
+  const seat = box(st, seatLen, t, width, m.pad, 0.03);
+  const seatEnd = hingeX + seatDir * seatLen;
+  seat.position.set((hingeX + seatEnd) / 2, seatTop - t / 2, 0);
+  const seatRail = box(st, seatLen - 0.06, 0.05, 0.08, m.graphite, 0.01);
+  seatRail.position.set((hingeX + seatEnd) / 2, seatTop - t - 0.025, 0);
+  const dir = [backDir * Math.cos(angle), Math.sin(angle)];
+  const under = [backDir * Math.sin(angle), -Math.cos(angle)];
+  const h0 = [hingeX, seatTop + t / 2];
+  const back = box(st, backLen, t, width, m.pad, 0.03);
+  back.position.set(h0[0] + dir[0] * backLen / 2, h0[1] + dir[1] * backLen / 2, 0);
+  back.rotation.z = Math.atan2(dir[1], dir[0]);
+  const backRail = box(st, backLen * 0.8, 0.05, 0.08, m.graphite, 0.01);
+  backRail.position.set(h0[0] + dir[0] * backLen * 0.45 + under[0] * 0.06, h0[1] + dir[1] * backLen * 0.45 + under[1] * 0.06, 0);
+  backRail.rotation.z = back.rotation.z;
+  // floor frame: a spine rail with stabiliser bars at both ends
+  const sy = seatTop - t - 0.05;
+  const brace = [h0[0] + dir[0] * backLen * 0.55 + under[0] * 0.08, h0[1] + dir[1] * backLen * 0.55 + under[1] * 0.08];
+  const braceFoot = [brace[0] + under[0] * 0.35 + backDir * 0.05, 0.04];
+  const xs = [hingeX, seatEnd, braceFoot[0]];
+  const lo = Math.min(...xs) - 0.04, hi = Math.max(...xs) + 0.04;
+  const rail = box(st, hi - lo, 0.05, 0.07, m.graphite, 0.01);
+  rail.position.set((lo + hi) / 2, 0.045, 0);
+  for (const x of [lo + 0.03, hi - 0.03]) {
+    const bar = box(st, 0.08, 0.045, 0.5, m.graphite, 0.01);
+    bar.position.set(x, 0.0225, 0);
+  }
+  stick(st, [hingeX + seatDir * 0.06, 0.05], [hingeX + seatDir * 0.06, sy], 0.06);
+  stick(st, [seatEnd - seatDir * 0.06, 0.05], [seatEnd - seatDir * 0.06, sy], 0.06);
+  stick(st, braceFoot, brace, 0.05);
 }
 
-// Incline bench whose pad rises toward +X at `angle` (rad). `centre` is the pad's centre;
-// the frame (rail, upright and floor base) is built underneath it.
-export function inclineBench(st, { angle = 0.7, centre = [0.07, 0.93], length = 0.62, width = 0.3 } = {}) {
-  const m = st.mats;
-  const ax = [Math.cos(angle), Math.sin(angle)], down = [Math.sin(angle), -Math.cos(angle)];
-  const pad = box(st, length, 0.09, width, m.pad, 0.035);
-  pad.position.set(centre[0], centre[1], 0);
-  pad.rotation.z = angle;
-  const rc = [centre[0] + down[0] * 0.07, centre[1] + down[1] * 0.07];
-  const rail = box(st, length * 0.85, 0.05, 0.08, m.graphite, 0.01);
-  rail.position.set(rc[0], rc[1], 0);
-  rail.rotation.z = angle;
-  // upright from the rail's lower third to the floor, plus a strut from its upper end
-  const lo = [rc[0] - ax[0] * length * 0.22, rc[1] - ax[1] * length * 0.22];
-  const post = box(st, 0.06, lo[1], 0.06, m.graphite, 0.01);
-  post.position.set(lo[0], lo[1] / 2, 0);
-  const hi = [rc[0] + ax[0] * length * 0.3, rc[1] + ax[1] * length * 0.3];
-  const foot = [hi[0] + 0.12, 0.04];
-  const sl = Math.hypot(hi[0] - foot[0], hi[1] - foot[1]);
-  const strut = box(st, 0.05, sl, 0.05, m.graphite, 0.01);
-  strut.position.set((hi[0] + foot[0]) / 2, (hi[1] + foot[1]) / 2, 0);
-  strut.rotation.z = Math.atan2(foot[0] - hi[0], hi[1] - foot[1]);
-  const base = box(st, foot[0] - lo[0] + 0.14, 0.04, 0.07, m.graphite, 0.01);
-  base.position.set((foot[0] + lo[0]) / 2, 0.02, 0);
-  for (const x of [lo[0], foot[0]]) {
-    const cross = box(st, 0.08, 0.04, 0.5, m.graphite, 0.01);
-    cross.position.set(x, 0.02, 0);
-  }
+// Square tube between two points in the XY plane.
+function stick(st, a, b, w) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const s = box(st, w, len, w, st.mats.graphite, 0.01);
+  s.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0);
+  s.rotation.z = Math.atan2(-(b[0] - a[0]), b[1] - a[1]);
+  return s;
 }
 
 export function hipThrustBench(st) {
@@ -106,16 +113,17 @@ export function gobletDumbbell(st) {
   };
 }
 
-// One vertical dumbbell held by both hands under its top plate (overhead extension).
-// Its axis follows the forearms, so it hangs behind the head as the elbows bend.
+// One dumbbell held by both hands with the palms flat under its top plate
+// (the "diamond" grip). Its axis follows the palms, so it hangs almost vertically.
 export function cuppedDumbbell(st) {
   const db = dumbbell(st, 0.16, 0.072);
+  const palm = h => h.W.clone().addScaledVector(h.hd, 0.048).addScaledVector(h.hn, 0.02);
   return {
     update(J) {
-      const hands = J.hand.R.G.clone().add(J.hand.L.G).multiplyScalar(0.5);
-      const fore = J.wri.R.clone().sub(J.elb.R).add(J.wri.L.clone().sub(J.elb.L)).normalize();
-      db.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), fore));
-      db.position.copy(hands).addScaledVector(fore, -0.025);
+      const R = J.hand.R, L = J.hand.L;
+      const axis = R.hn.clone().add(L.hn).normalize();
+      db.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), axis));
+      db.position.copy(palm(R).add(palm(L)).multiplyScalar(0.5)).addScaledVector(axis, -0.068);
     },
   };
 }

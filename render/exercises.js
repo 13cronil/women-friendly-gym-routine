@@ -1,6 +1,6 @@
 // Choreography for every clip. World: floor y=0, figure faces +X, right side +Z.
-import { V, D, pelvisFor } from './engine.js';
-import { flatBench, hipThrustBench, seatedBench, inclineBench, twoDumbbells, rightDumbbell, centredDumbbell, gobletDumbbell, cuppedDumbbell } from './rigs.js';
+import { V, D, pelvisFor, shoOffset } from './engine.js';
+import { flatBench, hipThrustBench, adjustableBench, twoDumbbells, rightDumbbell, centredDumbbell, gobletDumbbell, cuppedDumbbell } from './rigs.js';
 
 const DEG = Math.PI / 180;
 // Tall standing posture: a soft (~10°) knee, not a quarter squat.
@@ -15,6 +15,13 @@ const CARRY_ARMS = { ...CARRY_HANDS, hRel: [0.03, -0.53, 0.08], e: [-1, 0, 0.3] 
 
 export const EX = {};
 
+// World position of the right (s=1) or left (s=-1) shoulder for a pose.
+function shoulderOf(p, s) {
+  const o = shoOffset(p);
+  return V(p.pelvis[0] + o.x, p.pelvis[1] + o.y, p.pelvis[2] + o.z + s * D.shoW);
+}
+const side = s => (s > 0 ? 'R' : 'L');
+
 // ---------- warm-up ----------
 function squatSpec(goblet) {
   // Feet just wider than hips, toes ~17° out, knees tracking over the toes.
@@ -26,8 +33,8 @@ function squatSpec(goblet) {
   const arms = goblet
     // Both palms cup the top head of a vertical dumbbell held against the chest.
     ? { hRel: [0.15, -0.13, -0.14], e: [0.15, -1, 0.35], Dh: [0, 0.3, -1], n: [0, 1, 0], grip: 0.55 }
-    // Arms reach forward to shoulder height as a counterbalance.
-    : { hRel: [0.52, -0.06, -0.07], e: [-0.2, -1, 0.3], Dh: [1, 0, 0], n: [0, -1, 0], grip: 0.2 };
+    // Hands lightly clasped in front of the chest, elbows relaxed down.
+    : { hRel: [0.2, -0.24, -0.16], e: [0.1, -1, 0.5], Dh: [0.35, 1, 0], n: [0, 0, -1], grip: 0.35 };
   return {
     chips: ['LOWER', 'DRIVE UP'],
     cam: { look: [0.02, 0.8, 0], az: goblet ? 50 : 55, el: 8, dist: 4.4, orbit: 4 },
@@ -155,30 +162,43 @@ EX['db-rdl'] = {
   props: twoDumbbells,
 };
 
-EX['lateral-raise'] = {
-  chips: ['RAISE TO SHOULDER HEIGHT', 'LOWER WITH CONTROL'],
-  cam: { look: [0, 0.95, 0], az: 18, el: 5, dist: 5.2, orbit: 3 },
-  shadow: { c: [0, 0.9, 0], r: 1.5 },
-  base: {
-    ...STAND, grip: 1,
-    hRel: [0.05, -0.535, 0.08], e: [-0.6, 0, 1],
-    Dh: [0, -1, 0], n: [0, 0, -1],
-  },
-  segs: [
-    // Slight, fixed elbow bend; arms sweep out to the sides (via 45°), elbows lead and finish level with the hands.
-    { d: 0.65, chip: 0, ease: 'in', to: { hRel: [0.06, -0.37, 0.38], e: [-0.4, 0.5, 1], Dh: [0, -0.7, 0.7], n: [0, -0.7, -0.7] } },
-    { d: 0.65, chip: 0, ease: 'out', to: { hRel: [0.07, -0.02, 0.53], e: [-0.2, 1, 0], Dh: [0, 0, 1], n: [0, -1, 0] } },
-    { d: 0.3, chip: 0 },
-    { d: 0.85, chip: 1, ease: 'in', to: { hRel: [0.06, -0.37, 0.38], e: [-0.4, 0.5, 1], Dh: [0, -0.7, 0.7], n: [0, -0.7, -0.7] } },
-    { d: 0.85, chip: 1, ease: 'out', to: { hRel: [0.05, -0.535, 0.08], e: [-0.6, 0, 1], Dh: [0, -1, 0], n: [0, 0, -1] } },
-    { d: 0.3, chip: 1 },
-  ],
-  cues: [
-    { seg: [0, 1, 2], text: 'Lead with your elbows', at: J => J.elb.L, off: [150, 110] },
-    { seg: [1, 2], text: 'Stop at shoulder height', at: J => J.wri.R, off: [-60, -170] },
-  ],
-  props: twoDumbbells,
-};
+EX['lateral-raise'] = (() => {
+  // The arm moves as one lever about the shoulder: a fixed soft elbow, raised in the
+  // scapular plane (~25° forward of straight out to the side) up to shoulder height.
+  const plane = 25 * DEG, bend = 15 * DEG;
+  const pre = p => {
+    for (const s of [1, -1]) {
+      const S = shoulderOf(p, s), th = p.abd;
+      const lat = V(Math.sin(plane), 0, s * Math.cos(plane)), down = V(0, -1, 0);
+      const d = down.clone().multiplyScalar(Math.cos(th)).addScaledVector(lat, Math.sin(th));
+      const fwd = V(1, 0, 0).addScaledVector(d, -d.x).normalize();
+      const f = d.clone().multiplyScalar(Math.cos(bend)).addScaledVector(fwd, Math.sin(bend));
+      p['E' + side(s)] = S.addScaledVector(d, D.upper).toArray();
+      p['F' + side(s)] = f.toArray();
+      // Palms face the thighs at the bottom and the floor at the top.
+      p['n' + side(s)] = lat.clone().multiplyScalar(-Math.cos(th)).addScaledVector(down, Math.sin(th)).toArray();
+    }
+  };
+  const low = 7 * DEG, high = 84 * DEG;
+  return {
+    chips: ['RAISE TO SHOULDER HEIGHT', 'LOWER WITH CONTROL'],
+    cam: { look: [0, 0.95, 0], az: 18, el: 5, dist: 5.2, orbit: 3 },
+    shadow: { c: [0, 0.9, 0], r: 1.5 },
+    pre,
+    base: { ...STAND, grip: 1, abd: low },
+    segs: [
+      { d: 1.3, chip: 0, to: { abd: high } },
+      { d: 0.3, chip: 0 },
+      { d: 1.8, chip: 1, to: { abd: low } },
+      { d: 0.35, chip: 1 },
+    ],
+    cues: [
+      { seg: [0, 1], text: 'Lead with your elbows', at: J => J.elb.L, off: [150, 110] },
+      { seg: [1], text: 'Stop at shoulder height', at: J => J.wri.R, off: [-60, -170] },
+    ],
+    props: twoDumbbells,
+  };
+})();
 
 EX['dead-bug'] = (() => {
   // Tabletop: thighs vertical over the hips, shins level; arms straight up over the shoulders.
@@ -245,28 +265,44 @@ EX['hip-thrust'] = (() => {
   };
 })();
 
-EX['seated-overhead-press'] = {
-  chips: ['PRESS UP', 'LOWER'],
-  cam: { look: [-0.05, 1.0, 0], az: 42, el: 9, dist: 4.45, orbit: 4 },
-  shadow: { c: [0, 0.9, 0], r: 1.4 },
-  base: {
-    pelvis: [-0.12, 0.55, 0], pitch: 0, curl: 0, head: 0,
-    a: [0.36, 0.075, 0.17], k: [1, 0.5, 0.15], t: [1, 0, 0.12],
-    // Bottom: bells just outside the shoulders at ear height, forearms vertical.
-    h: [-0.07, 1.10, 0.38], e: [0.3, -1, 0.8], ...DB_HANDS,
-  },
-  segs: [
-    { d: 1.0, chip: 0, to: { h: [-0.11, 1.55, 0.17] } },
-    { d: 0.3, chip: 0 },
-    { d: 1.7, chip: 1, to: { h: [-0.07, 1.10, 0.38] } },
-    { d: 0.3, chip: 1 },
-  ],
-  cues: [
-    { seg: [0, 1], text: 'Back stays on the pad', at: J => J.mid, off: [-200, 20] },
-    { seg: [2, 3], text: 'Lower to ear height', at: J => J.wri.R, off: [180, -110] },
-  ],
-  props: st => { seatedBench(st); return twoDumbbells(st); },
-};
+EX['seated-overhead-press'] = (() => {
+  // Backrest reclined ~10° from vertical (an 80° high incline): friendlier on the shoulders
+  // and keeps the lower back supported. Weights still travel straight up over the shoulders.
+  const recline = 10 * DEG, pitch = -recline;
+  const pelvis = [-0.12, 0.55, 0];
+  const seatTop = 0.46;
+  // Backrest centre-line sits 0.135 m behind the spine; find where it meets the seat.
+  const u = [Math.sin(pitch), Math.cos(pitch)], f = [Math.cos(pitch), -Math.sin(pitch)];
+  const s0 = (seatTop + 0.035 - pelvis[1] + 0.135 * f[1]) / u[1];
+  const hingeX = pelvis[0] - 0.135 * f[0] + s0 * u[0];
+  const S = shoulderOf({ pelvis, pitch, curl: 0 }, 1);
+  const bottom = { h: [S.x + 0.06, S.y + 0.08, 0.4] };
+  const top = { h: [S.x + 0.01, S.y + 0.535, 0.17] };
+  return {
+    chips: ['PRESS UP', 'LOWER'],
+    cam: { look: [-0.08, 1.0, 0], az: 42, el: 9, dist: 4.5, orbit: 4 },
+    shadow: { c: [0, 0.9, 0], r: 1.4 },
+    base: {
+      pelvis, pitch, curl: 0, head: recline,
+      a: [0.36, 0.075, 0.17], k: [1, 0.5, 0.15], t: [1, 0, 0.12],
+      ...bottom, e: [0.3, -1, 0.8], ...DB_HANDS,
+    },
+    segs: [
+      { d: 1.0, chip: 0, to: top },
+      { d: 0.3, chip: 0 },
+      { d: 1.7, chip: 1, to: bottom },
+      { d: 0.3, chip: 1 },
+    ],
+    cues: [
+      { seg: [0, 1], text: 'Back stays on the pad', at: J => J.mid, off: [-200, 20] },
+      { seg: [2, 3], text: 'Lower to ear height', at: J => J.wri.R, off: [180, -110] },
+    ],
+    props: st => {
+      adjustableBench(st, { hingeX, seatTop, seatLen: 0.55, seatDir: 1, backDir: -1, angle: Math.PI / 2 - recline, backLen: 0.82 });
+      return twoDumbbells(st);
+    },
+  };
+})();
 
 EX['reverse-lunge'] = (() => {
   const home = { aR: [0.03, 0.075, 0.12], tR: [1, 0, 0.1], kR: [1, 0, 0.04] };
@@ -296,21 +332,26 @@ EX['reverse-lunge'] = (() => {
 })();
 
 EX['chest-supported-row'] = (() => {
-  // Chest rests on a ~40° incline pad; the torso lies along the pad.
-  const angle = 0.7, pitch = Math.PI / 2 - angle;
-  const pelvis = [-0.25, 0.85, 0];
+  // Adjustable bench with the backrest at ~40°. Straddle the seat, feet planted wide,
+  // chest on the top of the pad with the head clear of it; arms hang straight down.
+  const angle = 40 * DEG, pitch = Math.PI / 2 - angle;
+  const seatTop = 0.46;
   const u = [Math.sin(pitch), Math.cos(pitch)], f = [Math.cos(pitch), -Math.sin(pitch)];
-  const along = 0.17, gap = 0.145;
-  const centre = [pelvis[0] + u[0] * along + f[0] * gap, pelvis[1] + u[1] * along + f[1] * gap];
-  const hang = { h: [0.1, 0.6, 0.23] };
-  const top = { h: [-0.17, 0.97, 0.23] };
+  const gap = 0.135, s0 = -0.1, backLen = 0.6;
+  // Pelvis height that puts the pad's lower end on the seat.
+  const py = seatTop + 0.035 - s0 * u[1] - gap * f[1];
+  const pelvis = [-0.25, py, 0];
+  const hingeX = pelvis[0] + s0 * u[0] + gap * f[0];
+  const S = shoulderOf({ pelvis, pitch, curl: 0 }, 1);
+  const hang = { h: [S.x + 0.01, S.y - 0.535, 0.23] };
+  const top = { h: [S.x - 0.27, S.y - 0.17, 0.23] };
   return {
     chips: ['ROW UP', 'LOWER'],
-    cam: { look: [-0.05, 0.72, 0], az: 84, el: 12, dist: 4.3, orbit: 4 },
-    shadow: { c: [0, 0.65, 0], r: 1.4 },
+    cam: { look: [-0.1, 0.6, 0], az: 66, el: 14, dist: 4.3, orbit: 4 },
+    shadow: { c: [-0.1, 0.55, 0], r: 1.4 },
     base: {
       pelvis, pitch, curl: 0, head: -0.4,
-      a: [-0.62, 0.075, 0.16], k: [1, 0, 0.05], t: [1, 0, 0.06],
+      a: [-0.40, 0.075, 0.3], k: [1, 0, 0.75], t: [1, 0, 0.45],
       ...hang, e: [-0.4, 1, 0.5], ...CARRY_HANDS,
     },
     segs: [
@@ -323,46 +364,68 @@ EX['chest-supported-row'] = (() => {
       { seg: [0, 1], text: 'Drive elbows back', at: J => J.elb.R, off: [140, -80] },
       { seg: [2, 3], text: 'Keep your chest on the pad', at: J => J.mid, off: [180, -160] },
     ],
-    props: st => { inclineBench(st, { angle, centre }); return twoDumbbells(st); },
+    props: st => {
+      adjustableBench(st, { hingeX, seatTop, seatLen: 0.55, seatDir: -1, backDir: 1, angle, backLen });
+      return twoDumbbells(st);
+    },
   };
 })();
 
 EX['bicep-curl'] = (() => {
-  const E = [0.02, 1.123, 0.2];
-  const wrist = angle => [E[0] + D.fore * Math.sin(angle), E[1] - D.fore * Math.cos(angle), 0.2];
-  const low = { h: wrist(12 * DEG), n: [1, 0, 0] };
-  const high = { h: wrist(128 * DEG), n: [-0.8, 0.6, 0] };
+  // Isolation: the elbow is pinned at the side and never moves; only the forearm rotates.
+  const pre = p => {
+    const a = p.curlA;
+    p.F = [Math.sin(a), -Math.cos(a), 0];
+    p.n = [Math.cos(a), Math.sin(a), 0]; // palms forward at the bottom, towards the shoulders at the top
+  };
+  const low = 8 * DEG, high = 140 * DEG;
   return {
     chips: ['CURL UP', 'LOWER'],
     cam: { look: [0.06, 0.95, 0], az: 74, el: 6, dist: 4.25, orbit: 4 },
     shadow: { c: [0, 1, 0], r: 1.4 },
-    base: { ...STAND, ...low, e: [-1, 0, -0.04], grip: 1 },
+    pre,
+    base: { ...STAND, E: [0.03, 1.1, 0.2], curlA: low, grip: 1 },
     segs: [
-      { d: 1.0, chip: 0, to: high },
+      { d: 1.0, chip: 0, to: { curlA: high } },
       { d: 0.3, chip: 0 },
-      { d: 1.8, chip: 1, to: low },
+      { d: 1.8, chip: 1, to: { curlA: low } },
       { d: 0.3, chip: 1 },
     ],
     cues: [
-      { seg: [0, 1], text: 'Keep elbows by your sides', at: J => J.elb.R, off: [160, 20] },
-      { seg: [2, 3], text: 'Lower without swinging', at: J => J.hand.R.G, off: [150, 40] },
+      { seg: [0, 1], text: 'Elbows stay pinned to your sides', at: J => J.elb.R, off: [160, 20] },
+      { seg: [2, 3], text: 'Lower all the way, no swinging', at: J => J.hand.R.G, off: [150, 40] },
     ],
     props: twoDumbbells,
   };
 })();
 
 EX['overhead-tricep-extension'] = (() => {
-  // Upper arms stay vertical beside the head; only the forearms move.
-  const bottom = { F: [-0.7, -0.66, -0.2] };
-  const top = { F: [0.02, 0.97, -0.24] };
+  // One dumbbell held vertically: both palms flat under the top plate, thumbs and index
+  // fingers forming a diamond around the handle. Upper arms stay vertical beside the head;
+  // only the elbows bend, lowering the weight behind the head.
+  const pre = p => {
+    for (const s of [1, -1]) {
+      const S = shoulderOf(p, s), E = V(...p.E).setZ(s * p.E[2]);
+      const ua = E.clone().sub(S).normalize();
+      const back = V(-1, 0, 0).addScaledVector(ua, ua.x).normalize();
+      const f = ua.clone().multiplyScalar(Math.cos(p.bendA)).addScaledVector(back, Math.sin(p.bendA));
+      // Keep the wrists ~9 cm either side of the midline so both palms sit under the plate.
+      const fz = (s * 0.09 - E.z) / D.fore, k = Math.sqrt(1 - fz * fz) / Math.hypot(f.x, f.y);
+      f.set(f.x * k, f.y * k, fz);
+      p['F' + side(s)] = f.toArray();
+      p['n' + side(s)] = V(0, 1, 0).addScaledVector(f, 0.35).normalize().toArray();
+    }
+  };
+  const top = { bendA: 6 * DEG }, bottom = { bendA: 135 * DEG };
   return {
     chips: ['EXTEND UP', 'BEND ELBOWS'],
-    cam: { look: [-0.05, 1.1, 0], az: 58, el: 6, dist: 5.0, orbit: 4 },
+    cam: { look: [-0.05, 1.15, 0], az: 58, el: 6, dist: 5.0, orbit: 4 },
     shadow: { c: [0, 1.1, 0], r: 1.5 },
+    pre,
     base: {
       ...STAND,
       E: [0.035, 1.69, 0.115], ...bottom,
-      n: [0, 0, -1], grip: 0.85,
+      Dh: [0, 0, -1], grip: 0.2,
     },
     segs: [
       { d: 1.05, chip: 0, to: top },
@@ -372,7 +435,7 @@ EX['overhead-tricep-extension'] = (() => {
     ],
     cues: [
       { seg: [0, 1, 2, 3], text: 'Keep upper arms still', at: J => J.elb.L, off: [-180, -60] },
-      { seg: [2, 3], text: 'Lower behind your head', at: J => J.hand.R.G, off: [170, 90] },
+      { seg: [2, 3], text: 'Palms under the top plate', at: J => J.hand.R.G, off: [170, 90] },
     ],
     props: cuppedDumbbell,
   };

@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/) and each release is a git tag (`vX.Y.Z`). The live page shows the current version in its footer.
 
+## [1.2.0] — 2026-11-29
+
+### Changed
+- **Bicep curl:** now a strict isolation curl. The elbow is pinned at the side and never moves (it previously drifted about 15 cm back and forth), and the arm straightens fully at the bottom.
+- **Lateral raise:** the arm moves as one lever about the shoulder with a fixed soft elbow, raised in the scapular plane to shoulder height. This removes the flapping, bending-and-straightening look.
+- **Overhead triceps extension:** correct hold. Both palms sit flat under the top plate (diamond grip), the dumbbell hangs upright between the forearms, and only the elbows bend.
+- **Chest-supported row:** proper adjustable bench (seat plus backrest at ~40°). Straddle the seat, feet planted wide, chest at the top of the pad.
+- **Seated overhead press:** backrest reclined ~10° from vertical (about 80°) for shoulder comfort and lower-back support.
+- **Bodyweight squat:** hands lightly clasped at the chest instead of arms stretched out in front.
+- Page instructions updated to match (bench angles, curl elbow position, triceps grip).
+
 ## [1.1.0] — 2026-11-29
 
 ### Fixed — exercise demonstrations reviewed for correct form
@@ -28,5 +39,6 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 - Initial two-day routine page with 15 animated exercise demonstrations.
 
+[1.2.0]: https://github.com/13cronil/women-friendly-gym-routine/releases/tag/v1.2.0
 [1.1.0]: https://github.com/13cronil/women-friendly-gym-routine/releases/tag/v1.1.0
 [1.0.0]: https://github.com/13cronil/women-friendly-gym-routine/releases/tag/v1.0.0
