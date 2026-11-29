@@ -18,14 +18,23 @@ for (const name of ORDER) {
     continue;
   }
   warnings.length = 0;
-  let lowFoot = Infinity;
-  for (let i = 0; i <= 120; i++) {
-    const t = timeline.total * i / 120;
+  let lowFoot = Infinity, previous = null, maxStep = 0;
+  const frames = Math.round(timeline.total * 30);
+  for (let i = 0; i <= frames; i++) {
+    const t = timeline.total * i / frames;
     const { p, info } = sampleAt(spec, timeline, t);
     if (spec.pre) spec.pre(p, t, info);
     const J = solve(p);
     lowFoot = Math.min(lowFoot, J.ank.R.y, J.ank.L.y);
+    if (previous) {
+      for (const key of ['elb', 'wri', 'knee', 'ank']) for (const side of ['R', 'L']) {
+        maxStep = Math.max(maxStep, J[key][side].distanceTo(previous[key][side]));
+      }
+    }
+    previous = J;
   }
+  const continuous = maxStep <= 0.18;
+  if (!continuous) failed = true;
   const start = sampleAt(spec, timeline, 0);
   const base = { ...spec.base };
   if (spec.pre) { spec.pre(base, 0, start.info); spec.pre(start.p, 0, start.info); }
@@ -33,6 +42,6 @@ for (const name of ORDER) {
   if (!loopMatches) failed = true;
   const unique = [...new Set(warnings)];
   if (unique.length) failed = true;
-  console.log(name.padEnd(26), `T=${timeline.total.toFixed(2)}`, `minAnkle=${lowFoot.toFixed(3)}`, loopMatches ? 'loop=OK' : 'LOOP=MISMATCH', unique.slice(0, 4).join(' | '));
+  console.log(name.padEnd(26), `T=${timeline.total.toFixed(2)}`, `minAnkle=${lowFoot.toFixed(3)}`, `maxStep=${maxStep.toFixed(3)}m`, loopMatches ? 'loop=OK' : 'LOOP=MISMATCH', continuous ? '' : 'DISCONTINUITY', unique.slice(0, 4).join(' | '));
 }
 if (failed) process.exitCode = 1;

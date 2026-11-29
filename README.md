@@ -24,7 +24,7 @@ render/
   exercises.js           # one EX.<slug> choreography spec per clip
   main.js                # browser capture harness at ?ex=<slug>
   scripts/
-    check_poses.mjs      # timeline, loop-boundary and IK sanity checks
+    check_poses.mjs      # IK, loop-boundary and joint-continuity checks
     stills.py            # four-frame previews and a contact sheet
     render.py            # deterministic video capture and encoding
     check_page.py        # phone-width light/dark/media smoke test
@@ -106,6 +106,8 @@ Omit the clip name to preview or render all 15 clips. Full renders take much lon
 - `h` is an absolute wrist target; `hRel` is shoulder-relative. `e` controls the elbow pole. `a` and `k` are the ankle target and knee pole.
 - `E` plus `F` specifies an explicit elbow and forearm direction when needed.
 - Each segment's `to` is a shallow update to the accumulated pose. A segment without `to` is a hold. The final pose flows back into the first, creating a loop.
+- Define any per-side override in `base` if it will be used later; introducing one midway through the timeline can otherwise cause a jump.
+- Keep elbow/knee poles away from the limb's direction throughout the motion. A collinear pole can make the IK bend flip suddenly.
 - `pre(p, t, info)` can solve contact constraints before IK. `pelvisFor(p, shoulderCentre)` is useful when the shoulders must stay supported.
 - `props(st)` may create equipment and return `update(J, p, info, t)` for per-frame attachment.
 - Keep chips and callouts short: overlay labels do not wrap.

@@ -1,6 +1,6 @@
 // Choreography for every clip. World: floor y=0, figure faces +X, right side +Z.
 import { V, D, pelvisFor } from './engine.js';
-import { flatBench, seatedBench, inclineBench, twoDumbbells, rightDumbbell, centredDumbbell } from './rigs.js';
+import { flatBench, hipThrustBench, seatedBench, inclineBench, twoDumbbells, rightDumbbell, centredDumbbell, gobletDumbbell } from './rigs.js';
 
 const DEG = Math.PI / 180;
 const STAND = {
@@ -8,6 +8,7 @@ const STAND = {
   a: [0.03, 0.075, 0.13], k: [1, 0, 0.04], t: [1, 0, 0.08], grip: 0.25,
 };
 const DB_HANDS = { Dh: [0, 1, 0], n: [1, 0, 0], grip: 1 };
+const CARRY_HANDS = { Dh: [0, -1, 0], n: [0, 0, -1], grip: 1 };
 
 export const EX = {};
 
@@ -16,7 +17,7 @@ function squatSpec(goblet) {
   const high = { ...STAND, pitch: 0.03 };
   const low = { pelvis: [-0.13, 0.53, 0], pitch: 0.30, curl: 0.02 };
   const arms = goblet
-    ? { hRel: [0.24, -0.14, 0.065], e: [0.2, -1, 0.6], ...DB_HANDS }
+    ? { hRel: [0.20, -0.12, 0.10], e: [0.2, -1, 0.6], Dh: [0, 0, -1], n: [0, 1, 0], grip: 0.55 }
     : { hRel: [0.38, -0.18, 0.1], e: [-0.2, -1, 0.3], grip: 0.2 };
   const lowArms = goblet ? {} : { hRel: [0.40, -0.05, 0.1] };
   return {
@@ -37,24 +38,29 @@ function squatSpec(goblet) {
       { seg: [0, 1], text: 'Sit between your hips', at: J => J.P, off: [-180, 20] },
       { seg: [2], text: 'Push the floor away', at: J => J.ank.R, off: [140, 60] },
     ],
-    props: goblet ? st => centredDumbbell(st, { length: 0.18 }) : undefined,
+    props: goblet ? gobletDumbbell : undefined,
   };
 }
 EX['bodyweight-squat'] = squatSpec(false);
 EX['goblet-squat'] = squatSpec(true);
 
 EX['glute-bridge'] = (() => {
-  const shoulders = [-0.25, 0.15, 0];
-  const pre = p => { p.pelvis = pelvisFor(p, shoulders); };
+  const shoulders = [-0.25, 0.112, 0];
+  const headAngle = -1.67;
+  const pre = p => {
+    p.pelvis = pelvisFor(p, shoulders);
+    // Keep the supported head in a stable world orientation as the torso rises.
+    p.head = headAngle - p.pitch - (p.curl || 0);
+  };
   return {
     chips: ['LIFT HIPS', 'SQUEEZE', 'LOWER'],
     cam: { look: [0.12, 0.3, 0], az: 68, el: 12, dist: 3.5, orbit: 4 },
     shadow: { c: [0.1, 0.25, 0], r: 1.25 },
     pre,
     base: {
-      pelvis: [0.2, 0.15, 0], pitch: -Math.PI / 2, curl: 0, head: 0,
+      pelvis: [0.2, 0.112, 0], pitch: -Math.PI / 2, curl: 0, head: 0,
       a: [0.70, 0.075, 0.12], k: [0, 1, 0], t: [1, 0, 0.06],
-      h: [-0.02, 0.08, 0.4], Dh: [1, 0, 0], n: [0, 1, 0], e: [0, 1, 0], grip: 0.15,
+      h: [0.20, 0.065, 0.28], Dh: [1, 0, 0], n: [0, -1, 0], e: [0, 1, 0], grip: 0.1,
     },
     segs: [
       { d: 1.25, chip: 0, to: { pitch: -2.08 } },
@@ -99,8 +105,9 @@ EX['single-arm-row'] = {
   base: {
     pelvis: [-0.42, 0.86, 0], pitch: 1.35, curl: 0, head: -0.2,
     aR: [-0.55, 0.075, 0.16], aL: [-0.28, 0.075, -0.16], k: [1, 0, 0], t: [1, 0, 0.08],
-    hL: [0.38, 0.58, -0.18], DhL: [0, -1, 0], nL: [0, 0, 1], gripL: 0.2,
+    hL: [0.38, 0.545, -0.18], DhL: [1, 0, 0], nL: [0, -1, 0], gripL: 0.15,
     hR: [-0.02, 0.45, 0.28], eR: [-1, 0, 0.35], ...DB_HANDS,
+    DhR: [0, -1, 0], nR: [0, 0, -1], gripR: 1,
   },
   segs: [
     { d: 1.0, chip: 0, to: { hR: [-0.17, 0.77, 0.32] } },
@@ -120,13 +127,13 @@ EX['db-rdl'] = {
   cam: { look: [0.02, 0.78, 0], az: 72, el: 7, dist: 4.35, orbit: 4 },
   shadow: { c: [0, 0.75, 0], r: 1.35 },
   base: {
-    ...STAND, ...DB_HANDS,
-    hRel: [0.03, -0.53, 0.13], e: [-1, 0, 0.25],
+    ...STAND, ...CARRY_HANDS,
+    hRel: [0.02, -0.50, 0.14], e: [-1, 0, 0.15],
   },
   segs: [
-    { d: 1.7, chip: 0, to: { pelvis: [-0.14, 0.90, 0], pitch: 1.2, head: -0.35, hRel: [-0.25, -0.48, 0.13] } },
+    { d: 1.7, chip: 0, to: { pelvis: [-0.14, 0.90, 0], pitch: 1.2, head: -0.35, hRel: [-0.20, -0.46, 0.14] } },
     { d: 0.25, chip: 0 },
-    { d: 1.45, chip: 1, to: { ...STAND, ...DB_HANDS, head: 0, hRel: [0.03, -0.53, 0.13] } },
+    { d: 1.45, chip: 1, to: { ...STAND, ...CARRY_HANDS, head: 0, hRel: [0.02, -0.50, 0.14] } },
     { d: 0.3, chip: 1 },
   ],
   cues: [
@@ -138,7 +145,7 @@ EX['db-rdl'] = {
 
 EX['lateral-raise'] = {
   chips: ['RAISE TO SHOULDER HEIGHT', 'LOWER WITH CONTROL'],
-  cam: { look: [0, 1.0, 0], az: 22, el: 7, dist: 4.6, orbit: 4 },
+  cam: { look: [0, 0.88, 0], az: 0, el: 5, dist: 5.2, orbit: 3 },
   shadow: { c: [0, 0.9, 0], r: 1.5 },
   base: {
     ...STAND, grip: 1,
@@ -146,9 +153,9 @@ EX['lateral-raise'] = {
     Dh: [0, -1, 0], n: [0, 0, -1],
   },
   segs: [
-    { d: 1.2, chip: 0, to: { hRel: [0, -0.02, 0.49], Dh: [0, 0, 1], n: [0, -1, 0] } },
+    { d: 1.2, chip: 0, to: { hRel: [0, -0.02, 0.49], e: [0, -1, 0], Dh: [0, 0, 1], n: [0, -1, 0] } },
     { d: 0.25, chip: 0 },
-    { d: 1.7, chip: 1, to: { hRel: [0.02, -0.50, 0.14], Dh: [0, -1, 0], n: [0, 0, -1] } },
+    { d: 1.7, chip: 1, to: { hRel: [0.02, -0.50, 0.14], e: [1, -0.1, 0.1], Dh: [0, -1, 0], n: [0, 0, -1] } },
     { d: 0.3, chip: 1 },
   ],
   cues: [
@@ -166,9 +173,9 @@ EX['dead-bug'] = (() => {
     cam: { look: [0.12, 0.35, 0], az: 58, el: 28, dist: 4.1, orbit: 4 },
     shadow: { c: [0.1, 0.25, 0], r: 1.35 },
     base: {
-      pelvis: [0.205, 0.14, 0], pitch: -Math.PI / 2, curl: 0, head: 0,
-      h: armUp, e: [1, 0, 0], grip: 0.15,
-      a: kneeBent, k: [0, 1, 0], t: [0, 1, 0], fu: [-1, 0, 0],
+      pelvis: [0.205, 0.11, 0], pitch: -Math.PI / 2, curl: 0, head: -0.10,
+      hR: armUp, hL: [-0.25, 0.66, -0.185], e: [0, 0, 1], grip: 0.15,
+      aR: kneeBent, aL: [0.55, 0.51, -0.095], k: [0, 1, 0], t: [0, 1, 0], fu: [-1, 0, 0],
     },
     segs: [
       { d: 1.25, chip: 0, to: { hR: [-0.68, 0.14, 0.185], aL: [0.95, 0.14, -0.095] } },
@@ -187,20 +194,20 @@ EX['dead-bug'] = (() => {
 
 // ---------- Workout B ----------
 EX['hip-thrust'] = (() => {
-  const shoulders = [-0.38, 0.61, 0];
+  const shoulders = [-0.38, 0.52, 0];
   const pre = p => {
     p.pelvis = pelvisFor(p, shoulders);
     p.h = [p.pelvis[0] + 0.06, p.pelvis[1] + 0.14, 0.16];
   };
   return {
     chips: ['DRIVE UP', 'SQUEEZE', 'LOWER'],
-    cam: { look: [0.03, 0.52, 0], az: 70, el: 10, dist: 3.9, orbit: 4 },
+    cam: { look: [0.03, 0.45, 0], az: 55, el: 10, dist: 4.0, orbit: 4 },
     shadow: { c: [0, 0.45, 0], r: 1.3 },
     pre,
     base: {
-      pelvis: [0.015, 0.384, 0], pitch: -1.05, curl: 0, head: 0.15,
+      pelvis: [0.015, 0.294, 0], pitch: -1.05, curl: 0, head: 0.15,
       a: [0.62, 0.075, 0.15], k: [1, 0, 0.1], t: [1, 0, 0.06],
-      h: [0.075, 0.524, 0.16], Dh: [0, -1, 0], n: [1, 0, 0], e: [0, 0, 1], grip: 1,
+      h: [0.075, 0.434, 0.16], Dh: [0, -1, 0], n: [1, 0, 0], e: [0, 0, 1], grip: 1,
     },
     segs: [
       { d: 1.1, chip: 0, to: { pitch: -Math.PI / 2 } },
@@ -212,7 +219,7 @@ EX['hip-thrust'] = (() => {
       { seg: [0, 1], text: 'Drive through your heels', at: J => J.ank.R, off: [150, 30] },
       { seg: [1], text: 'Finish with your glutes', at: J => J.P, off: [160, -70] },
     ],
-    props: st => { flatBench(st, { x: -0.38, y: 0.48, length: 0.55, width: 0.5 }); return centredDumbbell(st); },
+    props: st => { hipThrustBench(st); return centredDumbbell(st); },
   };
 })();
 
@@ -243,35 +250,40 @@ EX['reverse-lunge'] = {
   cam: { look: [-0.12, 0.78, 0], az: 72, el: 8, dist: 4.5, orbit: 4 },
   shadow: { c: [-0.1, 0.7, 0], r: 1.5 },
   base: {
-    ...STAND, ...DB_HANDS,
-    hRel: [0.02, -0.53, 0.12], e: [-1, 0, 0.25],
+    ...STAND, ...CARRY_HANDS,
+    aR: [0.03, 0.075, 0.13], tR: [1, 0, 0.08],
+    hRel: [0.02, -0.50, 0.14], e: [-1, 0, 0.15],
   },
   segs: [
-    { d: 1.35, chip: 0, to: { pelvis: [-0.10, 0.57, 0], aR: [-0.62, 0.075, 0.13], kR: [1, 0, 0] } },
-    { d: 0.3, chip: 0 },
-    { d: 1.35, chip: 1, to: { ...STAND, ...DB_HANDS, aR: [0.03, 0.075, 0.13], kR: [1, 0, 0.04] } },
-    { d: 0.3, chip: 1 },
+    // Lift and move the rear foot instead of dragging it along the floor.
+    { d: 0.55, chip: 0, to: { aR: [-0.30, 0.18, 0.13], tR: [0.75, -0.65, 0.05] } },
+    { d: 1.0, chip: 0, to: { pelvis: [-0.10, 0.57, 0], aR: [-0.62, 0.13, 0.13], tR: [0.92, -0.38, 0.05], kR: [1, 0, 0] } },
+    { d: 0.25, chip: 0 },
+    // Rise with both feet planted, then lift the rear foot back in.
+    { d: 0.9, chip: 1, to: { ...STAND, ...CARRY_HANDS, pelvis: [-0.06, 0.76, 0], aR: [-0.62, 0.13, 0.13], tR: [0.92, -0.38, 0.05], kR: [1, 0, 0.04] } },
+    { d: 0.55, chip: 1, to: { ...STAND, ...CARRY_HANDS, aR: [-0.30, 0.18, 0.13], tR: [0.75, -0.65, 0.05] } },
+    { d: 0.25, chip: 1, to: { ...STAND, ...CARRY_HANDS, aR: [0.03, 0.075, 0.13], tR: [1, 0, 0.08], kR: [1, 0, 0.04] } },
   ],
   cues: [
-    { seg: [0, 1], text: 'Front knee tracks over toes', at: J => J.knee.L, off: [150, -40] },
-    { seg: [2], text: 'Push through the front foot', at: J => J.ank.L, off: [150, 40] },
+    { seg: [1, 2], text: 'Front knee tracks over toes', at: J => J.knee.L, off: [150, -40] },
+    { seg: [3], text: 'Push through the front foot', at: J => J.ank.L, off: [150, 40] },
   ],
   props: twoDumbbells,
 };
 
 EX['chest-supported-row'] = {
   chips: ['ROW UP', 'LOWER'],
-  cam: { look: [-0.02, 0.68, 0], az: 58, el: 13, dist: 4.1, orbit: 4 },
-  shadow: { c: [0, 0.6, 0], r: 1.4 },
+  cam: { look: [-0.02, 0.72, 0], az: 58, el: 13, dist: 4.3, orbit: 4 },
+  shadow: { c: [0, 0.65, 0], r: 1.4 },
   base: {
-    pelvis: [-0.27, 0.58, 0], pitch: 0.8, curl: 0, head: -0.1,
-    a: [-0.72, 0.075, 0.14], k: [1, 0, 0], t: [1, 0, 0.08],
-    h: [0.12, 0.40, 0.28], e: [-1, 0, 0.8], ...DB_HANDS,
+    pelvis: [-0.25, 0.80, 0], pitch: 1.05, curl: 0, head: -0.1,
+    a: [-0.60, 0.075, 0.16], k: [-1, 0, 0], t: [1, 0, 0.04],
+    h: [0.15, 0.52, 0.28], e: [-1, 0, 0.8], ...CARRY_HANDS,
   },
   segs: [
-    { d: 1.0, chip: 0, to: { h: [-0.10, 0.76, 0.34] } },
+    { d: 1.0, chip: 0, to: { h: [-0.06, 0.86, 0.32] } },
     { d: 0.25, chip: 0 },
-    { d: 1.7, chip: 1, to: { h: [0.12, 0.40, 0.28] } },
+    { d: 1.7, chip: 1, to: { h: [0.15, 0.52, 0.28] } },
     { d: 0.3, chip: 1 },
   ],
   cues: [
@@ -332,10 +344,11 @@ EX['side-plank'] = {
   cam: { look: [-0.1, 0.45, 0], az: 80, el: 10, dist: 4.35, orbit: 5 },
   shadow: { c: [-0.1, 0.35, 0], r: 1.35 },
   base: {
-    pelvis: [0, 0.38, 0], pitch: Math.PI / 2, curl: 0, head: -Math.PI / 2,
-    a: [-0.80, 0.075, 0.035], k: [1, 0, 0], t: [-1, 0, 0], fu: [0, 0, 1],
-    ER: [0.455, 0.09, 0.185], FR: [0, 0, -1], gripR: 0.15,
-    hL: [0.455, 0.90, -0.185], eL: [1, 0, 0], gripL: 0.15,
+    // Torso, pelvis and supporting foot share one rising diagonal.
+    pelvis: [0.011, 0.228, 0], pitch: 1.348, curl: 0, head: 0,
+    a: [-0.80, 0.046, 0.035], k: [1, 0, 0], t: [-1, 0, 0], fu: [0, 0, 1],
+    ER: [0.455, 0.04, 0.185], FR: [0, 0, -1], nR: [0, -1, 0], gripR: 0.15,
+    hL: [0.455, 0.85, -0.185], eL: [1, 0, 0], gripL: 0.15,
   },
   segs: [{ d: 4.0, chip: 0 }],
   cues: [

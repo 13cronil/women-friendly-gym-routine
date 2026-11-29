@@ -28,18 +28,32 @@ export function seatedBench(st) {
 export function inclineBench(st) {
   const m = st.mats;
   const pad = box(st, 1.08, 0.09, 0.48, m.pad, 0.035);
-  pad.position.set(-0.03, 0.69, 0);
-  pad.rotation.z = 0.8;
+  pad.position.set(0.01, 0.84, 0);
+  pad.rotation.z = 1.05;
   const rail = box(st, 0.92, 0.05, 0.08, m.graphite, 0.01);
-  rail.position.set(-0.03, 0.62, 0);
-  rail.rotation.z = 0.8;
-  const rear = box(st, 0.06, 0.53, 0.06, m.graphite, 0.01);
-  rear.position.set(-0.42, 0.265, 0);
-  const front = box(st, 0.06, 0.72, 0.06, m.graphite, 0.01);
-  front.position.set(0.3, 0.36, 0);
-  for (const x of [-0.46, 0.32]) {
+  rail.position.set(0.01, 0.775, 0);
+  rail.rotation.z = 1.05;
+  const rear = box(st, 0.06, 0.59, 0.06, m.graphite, 0.01);
+  rear.position.set(-0.43, 0.295, 0);
+  const front = box(st, 0.06, 0.78, 0.06, m.graphite, 0.01);
+  front.position.set(0.34, 0.39, 0);
+  for (const x of [-0.46, 0.36]) {
     const foot = box(st, 0.1, 0.04, 0.65, m.graphite, 0.01);
     foot.position.set(x, 0.02, 0);
+  }
+}
+
+export function hipThrustBench(st) {
+  const m = st.mats, x = -0.38, y = 0.38;
+  const pad = box(st, 0.36, 0.08, 1.05, m.pad, 0.035);
+  pad.position.set(x, y, 0);
+  const rail = box(st, 0.08, 0.05, 0.91, m.graphite, 0.01);
+  rail.position.set(x, y - 0.065, 0);
+  for (const z of [-0.38, 0.38]) {
+    const leg = box(st, 0.06, y - 0.08, 0.06, m.graphite, 0.01);
+    leg.position.set(x, (y - 0.08) / 2, z);
+    const foot = box(st, 0.52, 0.04, 0.07, m.graphite, 0.01);
+    foot.position.set(x, 0.02, z);
   }
 }
 
@@ -64,6 +78,18 @@ export function centredDumbbell(st, { length = 0.24, radius = 0.065 } = {}) {
     update(J) {
       db.position.copy(J.hand.R.G).add(J.hand.L.G).multiplyScalar(0.5);
       db.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(0, 0, 1)));
+    },
+  };
+}
+
+// Vertical dumbbell with its upper head cupped by both hands at the chest.
+export function gobletDumbbell(st) {
+  const db = dumbbell(st, 0.18, 0.075);
+  return {
+    update(J) {
+      const hands = J.hand.R.G.clone().add(J.hand.L.G).multiplyScalar(0.5);
+      db.position.copy(hands).add(V(0, -0.10, 0));
+      db.quaternion.identity();
     },
   };
 }
