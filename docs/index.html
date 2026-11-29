@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Women-Friendly Gym Routine</title>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700&display=swap">
+
+<style>
+/* One-column routine: a practical summary, two workouts, then progression.
+   Every exercise opens to a looping demonstration video. */
+:root{
+  --bg:#f1f1f4;
+  --surface:#ffffff;
+  --sunk:#e8e8ee;
+  --deep:#16161d;
+  --fg:#16161d;
+  --fg-2:#3f3f4d;
+  --muted:#6a6a7a;
+  --line:#dadae3;
+  --line-2:#c7c7d4;
+  --accent:#3a41cc;
+  --accent-2:#5b62ee;
+  --accent-soft:#e7e8fa;
+  --amber:#9a5f12;
+  --amber-soft:#f8eddb;
+  --display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+  --body:'Barlow','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e0e13;--surface:#191920;--sunk:#131319;--deep:#05050a;
+    --fg:#eaeaf2;--fg-2:#c3c3d2;--muted:#8e8ea1;--line:#282832;--line-2:#35353f;
+    --accent:#8e95ff;--accent-2:#a7adff;--accent-soft:#1d1e33;
+    --amber:#e2ad68;--amber-soft:#2a2216;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e0e13;--surface:#191920;--sunk:#131319;--deep:#05050a;
+  --fg:#eaeaf2;--fg-2:#c3c3d2;--muted:#8e8ea1;--line:#282832;--line-2:#35353f;
+  --accent:#8e95ff;--accent-2:#a7adff;--accent-soft:#1d1e33;
+  --amber:#e2ad68;--amber-soft:#2a2216;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:var(--body);font-size:16px;line-height:1.6;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+}
+.wrap{width:100%;max-width:720px;margin:0 auto;padding-inline:20px;padding-block:30px 72px;display:flex;flex-direction:column;gap:42px}
+header,section,.list,.ex,.band{min-width:0}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(44px,12vw,74px);font-weight:700;letter-spacing:-0.015em;text-transform:uppercase}
+h2{font-size:clamp(25px,6vw,32px);font-weight:600;text-transform:uppercase;letter-spacing:0.005em}
+h3{font-size:22px;font-weight:600;line-height:1.15}
+p{margin:0}
+a{color:var(--accent);text-underline-offset:3px}
+button{touch-action:manipulation}
+
+.kicker{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent)}
+.sub{color:var(--muted);font-size:17px;max-width:48ch;margin-top:14px}
+
+.summary{background:var(--deep);color:#f4f4fa;border-radius:16px;padding-inline:22px;padding-block:24px 26px;display:flex;flex-direction:column;gap:18px}
+.summary h2{color:#fff;font-size:22px;letter-spacing:.06em}
+.steps{display:flex;flex-direction:column;gap:14px}
+.stepr{display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px;align-items:start}
+.stepr .num{font-family:var(--display);font-weight:700;font-size:26px;line-height:1;color:var(--accent-2);padding-top:2px}
+.stepr p{font-size:16.5px;line-height:1.45;color:#e3e3ee}
+.stepr b{font-weight:700;color:#fff}
+.summary .fine{font-size:14px;color:#a9a9bd;border-top:1px solid rgba(255,255,255,.13);padding-top:14px}
+
+.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:-24px}
+.flow span{font-family:var(--display);font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:5px 10px;line-height:1.1}
+.flow i{color:var(--line-2);font-style:normal;font-size:13px}
+
+.band{display:flex;flex-direction:column;gap:14px}
+.band-head{display:flex;align-items:baseline;gap:8px 12px;flex-wrap:wrap;border-bottom:2px solid var(--fg);padding-bottom:10px}
+.band-head .focus{font-family:var(--display);font-size:18px;font-weight:500;line-height:1.2;color:var(--fg-2)}
+.band-head .mins{margin-left:auto;font-family:var(--display);font-size:16px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.07em}
+.band-intro{font-size:15px;color:var(--muted);line-height:1.5;margin-top:-4px}
+.text-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 17px}
+.text-card h3{margin-bottom:12px}
+
+.list{display:flex;flex-direction:column;gap:9px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .2s ease}
+.ex.open{border-color:var(--accent)}
+.ex-head{
+  all:unset;display:grid;grid-template-columns:30px minmax(0,1fr) auto 14px;gap:13px;align-items:center;
+  width:100%;padding-inline:17px;padding-block:16px;cursor:pointer;box-sizing:border-box;
+}
+.ex-head:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:12px}
+.ex-n{font-family:var(--display);font-size:17px;font-weight:700;color:var(--line-2)}
+.ex.open .ex-n{color:var(--accent)}
+.ex-name{font-family:var(--display);font-size:23px;font-weight:600;line-height:1.05;min-width:0;letter-spacing:.005em;overflow-wrap:anywhere}
+.ex-name em{display:block;font-family:var(--body);font-style:normal;font-size:13.5px;font-weight:400;color:var(--muted);letter-spacing:0;line-height:1.35;margin-top:4px;overflow-wrap:anywhere}
+.ex-dose{font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:.02em;color:var(--fg-2);background:var(--sunk);border-radius:7px;padding:4px 10px;white-space:nowrap}
+.ex.open .ex-dose{background:var(--accent-soft);color:var(--accent)}
+.chev{width:9px;height:9px;border-right:2.5px solid var(--line-2);border-bottom:2.5px solid var(--line-2);transform:rotate(45deg) translate(-2px,-2px);transition:transform .28s ease;justify-self:end}
+.ex.open .chev{border-color:var(--accent);transform:rotate(-135deg) translate(-2px,-2px)}
+
+.ex-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.ex.open .ex-body{grid-template-rows:1fr}
+.ex-inner{overflow:hidden;min-height:0}
+.ex-pad{padding-inline:17px;padding-block:6px 20px;display:flex;flex-direction:column;gap:17px;border-top:1px solid var(--line);margin-top:2px;min-width:0}
+.ex.compact .ex-pad{gap:14px}
+
+video.clip{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#eceef3;border-radius:12px;border:1px solid var(--line);cursor:pointer;max-width:100%}
+:root[data-theme="dark"] video.clip{filter:brightness(.93)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) video.clip{filter:brightness(.93)}}
+.canv{display:flex;flex-direction:column;gap:7px;min-width:0}
+.canv .cap{font-size:13.5px;color:var(--muted);line-height:1.45}
+.canv .cap b{color:var(--fg-2);font-weight:600}
+
+/* Keep mixed inline content as text: grid/flex is applied to the list, not its items. */
+ol.how{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:h}
+ol.how li{display:block;position:relative;padding-left:33px;font-size:15.5px;line-height:1.48;counter-increment:h;overflow-wrap:anywhere}
+ol.how li::before{content:counter(h);font-family:var(--display);font-weight:700;font-size:14px;color:var(--accent);background:var(--accent-soft);border-radius:5px;height:21px;width:22px;display:flex;align-items:center;justify-content:center;position:absolute;left:0;top:2px}
+ol.how b{font-weight:700}
+
+.specs{display:flex;flex-wrap:wrap;gap:7px}
+.specs span{display:inline-block;max-width:100%;background:var(--sunk);border-radius:7px;padding:5px 9px;font-size:13px;line-height:1.35;color:var(--fg-2);overflow-wrap:anywhere}
+.specs b{font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.cue{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;align-items:start;background:var(--accent-soft);border-radius:10px;padding-inline:14px;padding-block:12px;font-size:15px;line-height:1.45}
+.cue.warm{background:var(--amber-soft)}
+.cue .k{font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);padding-top:3px}
+.cue.warm .k{color:var(--amber)}
+.cue span{min-width:0;overflow-wrap:anywhere}
+.swap{font-size:14.5px;color:var(--muted);line-height:1.5}
+.swap b{color:var(--fg-2);font-weight:600}
+.superset-note{background:var(--amber-soft);border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:15px;line-height:1.5}
+.superset-note b{color:var(--fg)}
+.superset-tag{font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+
+.rules{display:flex;flex-direction:column;gap:9px}
+.rule{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding-inline:15px;padding-block:15px;align-items:start}
+.rule .tag{font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:5px 0;text-align:center;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.rule.warm .tag{background:var(--amber-soft);color:var(--amber)}
+.rule h3{margin-bottom:5px}
+.rule p{font-size:15px;line-height:1.48;overflow-wrap:anywhere}
+
+footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13.5px;line-height:1.5}
+
+@media (max-width:520px){
+  .wrap{padding-inline:16px;gap:36px}
+  .band-head .mins{margin-left:0}
+  .ex-head{grid-template-columns:30px minmax(0,1fr) 12px;gap:8px 11px;padding-inline:14px;padding-block:14px}
+  .ex-n{grid-column:1;grid-row:1;align-self:start;padding-top:2px}
+  .ex-name{grid-column:2;grid-row:1}
+  .ex-dose{grid-column:2;grid-row:2;justify-self:start}
+  .chev{grid-column:3;grid-row:1 / span 2;align-self:center}
+  .ex-pad{padding-inline:14px}
+}
+@media (max-width:460px){
+  .rule{grid-template-columns:1fr;gap:9px}
+  .rule .tag{justify-self:start;padding-inline:10px}
+  .summary{padding-inline:18px}
+}
+@media (prefers-reduced-motion:reduce){.ex-body,.chev,.ex{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header>
+  <span class="kicker">Two full-body days</span>
+  <h1>Women-Friendly<br>Gym Routine</h1>
+  <p class="sub">A clear two-day plan built around dumbbells and a bench. Start at your own level, use the form cues, and tap any exercise to see the movement.</p>
+</header>
+
+<section class="summary" aria-labelledby="summary-title">
+  <h2 id="summary-title">Your week at a glance</h2>
+  <div class="steps">
+    <div class="stepr"><span class="num">1</span><p>Train <b>twice a week</b>: do Workout A one day and Workout B another. Leave a recovery day between sessions when you can.</p></div>
+    <div class="stepr"><span class="num">2</span><p>Begin each session with the <b>5-minute warm-up</b>, including one light set before your first exercise.</p></div>
+    <div class="stepr"><span class="num">3</span><p>Follow the exercises in order. In Workout B, <b>5A and 5B are a superset</b>: do them back to back before resting.</p></div>
+    <div class="stepr"><span class="num">4</span><p>Choose a weight you can control. Finish most working sets with <b>1–2 good reps still available</b>, then use the progression rules below.</p></div>
+  </div>
+  <p class="fine">You mainly need dumbbells and a sturdy bench. Listed alternatives are optional; you do not need to use them.</p>
+</section>
+
+<div class="flow" aria-label="Session order">
+  <span>Warm up</span><i aria-hidden="true">→</i><span>Main lifts</span><i aria-hidden="true">→</i><span>Accessory work</span><i aria-hidden="true">→</i><span>Core</span>
+</div>
+
+<section class="band" aria-labelledby="warmup-title">
+  <div class="band-head"><h2 id="warmup-title">5-minute warm-up</h2><span class="mins">Before A &amp; B</span></div>
+  <div class="text-card">
+    <h3>Do this sequence first</h3>
+    <ol class="how">
+      <li><b>Move for 3 minutes:</b> walk briskly or cycle at an easy-to-moderate effort.</li>
+      <li><b>Do 10 bodyweight squats.</b> Open the demonstration below if you want a form check.</li>
+      <li><b>Do 10 glute bridges.</b> Move with control rather than rushing through them.</li>
+      <li><b>Ramp up:</b> before the first exercise, do one light set at 50% of your working weight.</li>
+    </ol>
+  </div>
+  <div class="list">
+
+    <div class="ex compact">
+      <button class="ex-head" id="button-bodyweight-squat" aria-expanded="false" aria-controls="panel-bodyweight-squat" type="button">
+        <span class="ex-n">W1</span>
+        <span class="ex-name">Bodyweight Squat<em>Warm up your legs and hips</em></span>
+        <span class="ex-dose">10 reps</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-bodyweight-squat" role="region" aria-labelledby="button-bodyweight-squat"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="bodyweight-squat" poster="v/bodyweight-squat.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a controlled bodyweight squat, with the knees tracking over the toes."><source src="v/bodyweight-squat.mp4" type="video/mp4"><source src="v/bodyweight-squat.webm" type="video/webm"></video>
+          <p class="cap"><b>Warm-up squat.</b> Use a comfortable depth and keep your whole foot on the floor.</p>
+        </div>
+        <ol class="how">
+          <li>Stand with your feet about shoulder-width apart and your toes turned out slightly if that feels natural.</li>
+          <li>Bend your hips and knees to sit down. Let your <b>knees track in line with your toes</b>.</li>
+          <li>Push through your whole foot to stand tall again.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 1</span><span><b>Reps</b> 10</span><span><b>Rest</b> As needed</span><span><b>Primary</b> Quads / Glutes / Core</span></div>
+        <div class="cue warm"><span class="k">Cue</span><span>Keep your chest tall and your heels down. Warm-up reps should feel easy.</span></div>
+      </div></div></div>
+    </div>
+
+    <div class="ex compact">
+      <button class="ex-head" id="button-glute-bridge" aria-expanded="false" aria-controls="panel-glute-bridge" type="button">
+        <span class="ex-n">W2</span>
+        <span class="ex-name">Glute Bridge<em>Switch on your glutes before lifting</em></span>
+        <span class="ex-dose">10 reps</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-glute-bridge" role="region" aria-labelledby="button-glute-bridge"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="glute-bridge" poster="v/glute-bridge.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a glute bridge, lifting the hips from the floor without arching the lower back."><source src="v/glute-bridge.mp4" type="video/mp4"><source src="v/glute-bridge.webm" type="video/webm"></video>
+          <p class="cap"><b>Floor glute bridge.</b> Finish by squeezing your glutes, not by arching your back.</p>
+        </div>
+        <ol class="how">
+          <li>Lie on your back with your knees bent and feet flat, about hip-width apart.</li>
+          <li>Press through your feet and squeeze your glutes to lift your hips until your shoulders, hips and knees form a line.</li>
+          <li>Lower your hips under control and repeat.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 1</span><span><b>Reps</b> 10</span><span><b>Rest</b> As needed</span><span><b>Primary</b> Glutes / Hamstrings</span></div>
+        <div class="cue warm"><span class="k">Cue</span><span>Keep your ribs gently down. Stop the lift when your hips are extended rather than pushing into your lower back.</span></div>
+      </div></div></div>
+    </div>
+
+  </div>
+</section>
+
+<section class="band" aria-labelledby="workout-a-title">
+  <div class="band-head"><h2 id="workout-a-title">Workout A</h2><span class="focus">Squat, Push &amp; Row Focus</span><span class="mins">6 exercises</span></div>
+  <p class="band-intro">Rest for the time shown between sets. For single-sided exercises, complete both sides before resting.</p>
+  <div class="list">
+
+    <div class="ex">
+      <button class="ex-head" id="button-goblet-squat" aria-expanded="false" aria-controls="panel-goblet-squat" type="button">
+        <span class="ex-n">01</span>
+        <span class="ex-name">Goblet Squat<em>Hold one dumbbell close to your chest</em></span>
+        <span class="ex-dose">3 × 8–10</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-goblet-squat" role="region" aria-labelledby="button-goblet-squat"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="goblet-squat" poster="v/goblet-squat.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a goblet squat with a dumbbell held at the chest and knees tracking over the toes."><source src="v/goblet-squat.mp4" type="video/mp4"><source src="v/goblet-squat.webm" type="video/webm"></video>
+          <p class="cap"><b>Goblet squat.</b> Keep the weight close and your feet planted throughout.</p>
+        </div>
+        <ol class="how">
+          <li>Hold one dumbbell with both hands close to your chest. Set your feet about shoulder-width apart.</li>
+          <li>Brace gently, then sit your hips down between your feet. Keep your <b>knees tracking over your toes</b>.</li>
+          <li>Lower only as far as you can control with your heels down, then drive through your feet to stand.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 3</span><span><b>Reps</b> 8–10</span><span><b>Rest</b> 2 min</span><span><b>Primary</b> Quads / Glutes / Core</span></div>
+        <div class="cue"><span class="k">Cue</span><span>Keep your chest tall and the dumbbell close. If your heels lift, shorten the range and check your stance.</span></div>
+        <p class="swap"><b>Alternative:</b> Barbell Back Squat.</p>
+      </div></div></div>
+    </div>
+
+    <div class="ex">
+      <button class="ex-head" id="button-db-bench-press" aria-expanded="false" aria-controls="panel-db-bench-press" type="button">
+        <span class="ex-n">02</span>
+        <span class="ex-name">Dumbbell Bench Press<em>Flat or slight incline bench</em></span>
+        <span class="ex-dose">3 × 8–10</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-db-bench-press" role="region" aria-labelledby="button-db-bench-press"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="db-bench-press" poster="v/db-bench-press.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a dumbbell bench press, lowering the weights beside the chest and pressing them upward."><source src="v/db-bench-press.mp4" type="video/mp4"><source src="v/db-bench-press.webm" type="video/webm"></video>
+          <p class="cap"><b>Dumbbell bench press.</b> Keep your shoulder blades supported by the bench.</p>
+        </div>
+        <ol class="how">
+          <li>Lie on a flat or slight incline bench with your feet planted. Hold the dumbbells above your chest with your wrists stacked.</li>
+          <li>Lower the weights toward the sides of your chest, keeping your elbows comfortably angled rather than flared straight out.</li>
+          <li>Press the dumbbells back up without banging them together or lifting your shoulders off the bench.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 3</span><span><b>Reps</b> 8–10</span><span><b>Rest</b> 90 sec</span><span><b>Primary</b> Chest / Shoulders / Triceps</span></div>
+        <div class="cue"><span class="k">Cue</span><span>Keep your feet steady and your shoulder blades gently back and down. Use a spotter or safe bail-out setup when loads get heavy.</span></div>
+        <p class="swap"><b>Bench angle:</b> Flat or slight incline both work; choose the position you can control comfortably.</p>
+      </div></div></div>
+    </div>
+
+    <div class="ex">
+      <button class="ex-head" id="button-single-arm-row" aria-expanded="false" aria-controls="panel-single-arm-row" type="button">
+        <span class="ex-n">03</span>
+        <span class="ex-name">Single-Arm Dumbbell Row<em>Supported on a bench</em></span>
+        <span class="ex-dose">3 × 10–12/side</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-single-arm-row" role="region" aria-labelledby="button-single-arm-row"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="single-arm-row" poster="v/single-arm-row.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a bench-supported single-arm dumbbell row, drawing the elbow toward the hip."><source src="v/single-arm-row.mp4" type="video/mp4"><source src="v/single-arm-row.webm" type="video/webm"></video>
+          <p class="cap"><b>Supported single-arm row.</b> Row without twisting your torso.</p>
+        </div>
+        <ol class="how">
+          <li>Place one hand on a bench and stagger your feet for balance. Hold a dumbbell in your free hand.</li>
+          <li>With your back long and arm hanging straight, pull your elbow toward your hip while keeping it close to your body.</li>
+          <li>Lower the dumbbell under control. Finish your reps on one side, then switch.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 3</span><span><b>Reps</b> 10–12 / side</span><span><b>Rest</b> 90 sec</span><span><b>Primary</b> Upper Back / Lats / Biceps</span></div>
+        <div class="cue"><span class="k">Cue</span><span>Keep your neck neutral and your shoulders level. Pull with your arm rather than rotating your chest upward.</span></div>
+      </div></div></div>
+    </div>
+
+    <div class="ex">
+      <button class="ex-head" id="button-db-rdl" aria-expanded="false" aria-controls="panel-db-rdl" type="button">
+        <span class="ex-n">04</span>
+        <span class="ex-name">Dumbbell Romanian Deadlift (RDL)<em>Push your hips back, weights close</em></span>
+        <span class="ex-dose">3 × 10–12</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-db-rdl" role="region" aria-labelledby="button-db-rdl"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="db-rdl" poster="v/db-rdl.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a dumbbell Romanian deadlift, hinging the hips back with a neutral spine."><source src="v/db-rdl.mp4" type="video/mp4"><source src="v/db-rdl.webm" type="video/webm"></video>
+          <p class="cap"><b>Romanian deadlift.</b> The hips move back; the dumbbells stay close to your legs.</p>
+        </div>
+        <ol class="how">
+          <li>Stand tall with dumbbells in front of your thighs and a soft bend in your knees.</li>
+          <li><b>Push your hips back</b> and slide the weights close to your legs. Keep your spine neutral as you feel your hamstrings load.</li>
+          <li>When you reach a controlled hamstring stretch, drive your hips forward to stand tall.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 3</span><span><b>Reps</b> 10–12</span><span><b>Rest</b> 90 sec</span><span><b>Primary</b> Hamstrings / Glutes / Lower Back</span></div>
+        <div class="cue"><span class="k">Cue</span><span>Do not chase floor depth. Stop the descent before your back rounds, then keep the same small knee bend throughout.</span></div>
+      </div></div></div>
+    </div>
+
+    <div class="ex">
+      <button class="ex-head" id="button-lateral-raise" aria-expanded="false" aria-controls="panel-lateral-raise" type="button">
+        <span class="ex-n">05</span>
+        <span class="ex-name">Dumbbell Lateral Raises<em>Light weights, controlled range</em></span>
+        <span class="ex-dose">2 × 12–15</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-lateral-raise" role="region" aria-labelledby="button-lateral-raise"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="lateral-raise" poster="v/lateral-raise.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of dumbbell lateral raises, lifting both arms out to shoulder height without swinging."><source src="v/lateral-raise.mp4" type="video/mp4"><source src="v/lateral-raise.webm" type="video/webm"></video>
+          <p class="cap"><b>Lateral raise.</b> Lift out to the sides without using momentum.</p>
+        </div>
+        <ol class="how">
+          <li>Stand tall with a light dumbbell in each hand by your sides, palms facing in and elbows softly bent.</li>
+          <li>Raise your arms out to the sides until they are about shoulder height, keeping your shoulders away from your ears.</li>
+          <li>Lower the weights under control without swinging into the next rep.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 2</span><span><b>Reps</b> 12–15</span><span><b>Rest</b> 60 sec</span><span><b>Primary</b> Side Shoulders</span></div>
+        <div class="cue"><span class="k">Cue</span><span>Lead with your elbows and keep your neck relaxed. Use less weight if you need to rock your body.</span></div>
+      </div></div></div>
+    </div>
+
+    <div class="ex">
+      <button class="ex-head" id="button-dead-bug" aria-expanded="false" aria-controls="panel-dead-bug" type="button">
+        <span class="ex-n">06</span>
+        <span class="ex-name">Dead Bug<em>Move opposite arm and leg with control</em></span>
+        <span class="ex-dose">2 × 10/side</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-dead-bug" role="region" aria-labelledby="button-dead-bug"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="dead-bug" poster="v/dead-bug.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a dead bug, extending opposite arm and leg while the lower back stays gently on the floor."><source src="v/dead-bug.mp4" type="video/mp4"><source src="v/dead-bug.webm" type="video/webm"></video>
+          <p class="cap"><b>Dead bug.</b> Move only as far as you can while keeping your lower back gently down.</p>
+        </div>
+        <ol class="how">
+          <li>Lie on your back with your arms above your shoulders and your hips and knees bent. Gently keep your lower back toward the floor.</li>
+          <li>Reach one arm overhead as you extend the opposite leg away from you, without letting your back arch.</li>
+          <li>Return to the start and switch sides. Keep breathing throughout.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 2</span><span><b>Reps</b> 10 / side</span><span><b>Rest</b> 60 sec</span><span><b>Primary</b> Deep Core &amp; Pelvic Stability</span></div>
+        <div class="cue"><span class="k">Cue</span><span>Shorten the reach if your lower back lifts. A smaller controlled rep is more useful than a longer loose one.</span></div>
+        <p class="swap"><b>Load:</b> Use bodyweight, or hold one light weight steady above your chest.</p>
+      </div></div></div>
+    </div>
+
+  </div>
+</section>
+
+<section class="band" aria-labelledby="workout-b-title">
+  <div class="band-head"><h2 id="workout-b-title">Workout B</h2><span class="focus">Hinge, Press &amp; Pull Focus</span><span class="mins">6 stations</span></div>
+  <p class="band-intro">Keep the listed rests between sets. At station 5, complete both movements before taking your rest.</p>
+  <div class="list">
+
+    <div class="ex">
+      <button class="ex-head" id="button-hip-thrust" aria-expanded="false" aria-controls="panel-hip-thrust" type="button">
+        <span class="ex-n">01</span>
+        <span class="ex-name">Dumbbell Hip Thrust<em>Upper back supported on a bench</em></span>
+        <span class="ex-dose">3 × 8–12</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-hip-thrust" role="region" aria-labelledby="button-hip-thrust"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="hip-thrust" poster="v/hip-thrust.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a dumbbell hip thrust with the upper back on a bench and hips lifting to full extension."><source src="v/hip-thrust.mp4" type="video/mp4"><source src="v/hip-thrust.webm" type="video/webm"></video>
+          <p class="cap"><b>Dumbbell hip thrust.</b> Finish with your glutes, keeping your ribs down.</p>
+        </div>
+        <ol class="how">
+          <li>Rest your upper back on a sturdy bench and place a dumbbell across your hips, using a pad if needed. Plant your feet flat.</li>
+          <li>Drive through your feet and squeeze your glutes until your hips are extended and your torso and thighs form a line.</li>
+          <li>Lower your hips under control while keeping the bench steady against your upper back.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 3</span><span><b>Reps</b> 8–12</span><span><b>Rest</b> 2 min</span><span><b>Primary</b> Glutes / Hamstrings</span></div>
+        <div class="cue"><span class="k">Cue</span><span>Keep your chin gently tucked and ribs down. Avoid finishing the movement by arching your lower back.</span></div>
+        <p class="swap"><b>Alternative:</b> Use a barbell across your hips instead of a dumbbell.</p>
+      </div></div></div>
+    </div>
+
+    <div class="ex">
+      <button class="ex-head" id="button-seated-overhead-press" aria-expanded="false" aria-controls="panel-seated-overhead-press" type="button">
+        <span class="ex-n">02</span>
+        <span class="ex-name">Seated Dumbbell Overhead Press<em>Press without arching your back</em></span>
+        <span class="ex-dose">3 × 8–10</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-seated-overhead-press" role="region" aria-labelledby="button-seated-overhead-press"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="seated-overhead-press" poster="v/seated-overhead-press.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a seated dumbbell overhead press from shoulder height to overhead with a stable torso."><source src="v/seated-overhead-press.mp4" type="video/mp4"><source src="v/seated-overhead-press.webm" type="video/webm"></video>
+          <p class="cap"><b>Seated overhead press.</b> Keep your torso steady as the dumbbells move.</p>
+        </div>
+        <ol class="how">
+          <li>Sit tall on a bench, ideally with back support, holding dumbbells at shoulder height with your wrists stacked.</li>
+          <li>Press the weights overhead while keeping your ribs gently down and your lower back from arching.</li>
+          <li>Lower under control to shoulder height and repeat.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 3</span><span><b>Reps</b> 8–10</span><span><b>Rest</b> 90 sec</span><span><b>Primary</b> Shoulders / Triceps / Upper Back</span></div>
+        <div class="cue"><span class="k">Cue</span><span>Keep your forearms close to vertical at the bottom. Choose a pain-free overhead range and avoid forcing the weights higher.</span></div>
+      </div></div></div>
+    </div>
+
+    <div class="ex">
+      <button class="ex-head" id="button-reverse-lunge" aria-expanded="false" aria-controls="panel-reverse-lunge" type="button">
+        <span class="ex-n">03</span>
+        <span class="ex-name">Dumbbell Reverse Lunges<em>Step back and stay balanced</em></span>
+        <span class="ex-dose">3 × 8–10/leg</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-reverse-lunge" role="region" aria-labelledby="button-reverse-lunge"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="reverse-lunge" poster="v/reverse-lunge.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a dumbbell reverse lunge, stepping back and returning through the front foot."><source src="v/reverse-lunge.mp4" type="video/mp4"><source src="v/reverse-lunge.webm" type="video/webm"></video>
+          <p class="cap"><b>Reverse lunge.</b> Step back far enough to stay balanced and controlled.</p>
+        </div>
+        <ol class="how">
+          <li>Stand tall with a dumbbell in each hand and your feet about hip-width apart.</li>
+          <li>Step one leg back and lower with control. Keep your front foot planted and your front knee tracking over your toes.</li>
+          <li>Push through your front foot to return to standing. Complete the reps for each leg.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 3</span><span><b>Reps</b> 8–10 / leg</span><span><b>Rest</b> 90 sec</span><span><b>Primary</b> Glutes / Quads / Balance</span></div>
+        <div class="cue"><span class="k">Cue</span><span>Keep your torso tall and use a smaller step if you feel unstable. You can hold one dumbbell instead of two.</span></div>
+        <p class="swap"><b>Alternative:</b> Bulgarian Split Squat.</p>
+      </div></div></div>
+    </div>
+
+    <div class="ex">
+      <button class="ex-head" id="button-chest-supported-row" aria-expanded="false" aria-controls="panel-chest-supported-row" type="button">
+        <span class="ex-n">04</span>
+        <span class="ex-name">Chest-Supported Dumbbell Row<em>Face down on an incline bench</em></span>
+        <span class="ex-dose">3 × 10–12</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-chest-supported-row" role="region" aria-labelledby="button-chest-supported-row"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="chest-supported-row" poster="v/chest-supported-row.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a chest-supported dumbbell row on an incline bench, drawing both elbows toward the ribs."><source src="v/chest-supported-row.mp4" type="video/mp4"><source src="v/chest-supported-row.webm" type="video/webm"></video>
+          <p class="cap"><b>Chest-supported row.</b> Keep your chest on the bench as your elbows move back.</p>
+        </div>
+        <ol class="how">
+          <li>Lie face down on an incline bench with your chest supported and a dumbbell in each hand. Let your arms hang down.</li>
+          <li>Row the weights toward your ribs by driving your elbows back, keeping your chest against the bench.</li>
+          <li>Lower under control until your arms are long, without dropping your shoulders or head.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 3</span><span><b>Reps</b> 10–12</span><span><b>Rest</b> 90 sec</span><span><b>Primary</b> Mid-Back / Rear Shoulders / Posture</span></div>
+        <div class="cue"><span class="k">Cue</span><span>Keep your neck neutral and think about bringing your shoulder blades gently together at the top.</span></div>
+      </div></div></div>
+    </div>
+
+    <div class="superset-note"><span class="superset-tag">Superset · Station 5</span><br><b>Do 5A Bicep Curls, then go straight to 5B Overhead Tricep Extensions.</b> Do not rest between the two movements. Rest 60 sec after both, then repeat for 2 total sets.</div>
+
+    <div class="ex">
+      <button class="ex-head" id="button-bicep-curl" aria-expanded="false" aria-controls="panel-bicep-curl" type="button">
+        <span class="ex-n">5A</span>
+        <span class="ex-name">Dumbbell Bicep Curls<em>Superset: do these first</em></span>
+        <span class="ex-dose">2 × 10–12</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-bicep-curl" role="region" aria-labelledby="button-bicep-curl"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="bicep-curl" poster="v/bicep-curl.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of dumbbell bicep curls with the upper arms still and no body swing."><source src="v/bicep-curl.mp4" type="video/mp4"><source src="v/bicep-curl.webm" type="video/webm"></video>
+          <p class="cap"><b>Superset 5A, first:</b> finish your curls, then move straight to the tricep extensions.</p>
+        </div>
+        <ol class="how">
+          <li>Stand or sit tall with a dumbbell in each hand, palms facing forward and elbows close to your sides.</li>
+          <li>Curl the weights toward your shoulders while keeping your upper arms still and your torso steady.</li>
+          <li>Lower under control, complete the set, then start exercise 5B without resting.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 2</span><span><b>Reps</b> 10–12</span><span><b>Rest</b> 60 sec after 5B</span><span><b>Primary</b> Arms / Biceps</span></div>
+        <div class="cue warm"><span class="k">Order</span><span>5A curls come first. Move directly to 5B; take your 60-second rest only after both movements.</span></div>
+      </div></div></div>
+    </div>
+
+    <div class="ex">
+      <button class="ex-head" id="button-overhead-tricep-extension" aria-expanded="false" aria-controls="panel-overhead-tricep-extension" type="button">
+        <span class="ex-n">5B</span>
+        <span class="ex-name">Overhead Tricep Extension<em>Superset: do these immediately after 5A</em></span>
+        <span class="ex-dose">2 × 10–12</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-overhead-tricep-extension" role="region" aria-labelledby="button-overhead-tricep-extension"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="overhead-tricep-extension" poster="v/overhead-tricep-extension.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a two-handed overhead dumbbell tricep extension, bending and straightening the elbows."><source src="v/overhead-tricep-extension.mp4" type="video/mp4"><source src="v/overhead-tricep-extension.webm" type="video/webm"></video>
+          <p class="cap"><b>Superset 5B, second:</b> do these right after your curls, then rest for 60 seconds.</p>
+        </div>
+        <ol class="how">
+          <li>Hold one dumbbell with both hands overhead. Keep your upper arms close to your head and your ribs gently down.</li>
+          <li>Bend your elbows to lower the weight behind your head while keeping your upper arms mostly still.</li>
+          <li>Straighten your elbows to lift the weight again without forcing or locking them hard.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 2</span><span><b>Reps</b> 10–12</span><span><b>Rest</b> 60 sec after 5B</span><span><b>Primary</b> Arms / Triceps</span></div>
+        <div class="cue warm"><span class="k">Order</span><span>Start 5B immediately after 5A. Once you finish these extensions, rest 60 seconds before the next superset.</span></div>
+      </div></div></div>
+    </div>
+
+    <div class="ex">
+      <button class="ex-head" id="button-side-plank" aria-expanded="false" aria-controls="panel-side-plank" type="button">
+        <span class="ex-n">06</span>
+        <span class="ex-name">Side Plank<em>Hold a straight line on each side</em></span>
+        <span class="ex-dose">2 × 30–45s/side</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="ex-body" id="panel-side-plank" role="region" aria-labelledby="button-side-plank"><div class="ex-inner"><div class="ex-pad">
+        <div class="canv">
+          <video class="clip" data-clip="side-plank" poster="v/side-plank.jpg" muted loop playsinline preload="none" aria-label="Looping demonstration of a forearm side plank, holding the body in a straight line with hips lifted."><source src="v/side-plank.mp4" type="video/mp4"><source src="v/side-plank.webm" type="video/webm"></video>
+          <p class="cap"><b>Forearm side plank.</b> Keep your hips lifted and your body in one straight line.</p>
+        </div>
+        <ol class="how">
+          <li>Lie on your side with your elbow directly under your shoulder and your legs stacked.</li>
+          <li>Press through your forearm and feet to lift your hips, forming a <b>straight line from head to feet</b>.</li>
+          <li>Hold while breathing normally, then lower and repeat on the other side.</li>
+        </ol>
+        <div class="specs" aria-label="Exercise details"><span><b>Sets</b> 2</span><span><b>Reps</b> 30–45 sec / side</span><span><b>Rest</b> 60 sec</span><span><b>Primary</b> Obliques / Core</span></div>
+        <div class="cue"><span class="k">Cue</span><span>Keep your bottom shoulder away from your ear. Stop the hold if your hips keep dropping or you cannot maintain the line.</span></div>
+      </div></div></div>
+    </div>
+
+  </div>
+</section>
+
+<section class="band" aria-labelledby="progression-title">
+  <div class="band-head"><h2 id="progression-title">3 rules to progress on 2 days a week</h2></div>
+  <div class="rules">
+    <div class="rule">
+      <span class="tag">Rule 1</span>
+      <div><h3>Train close to failure (RIR 1–2)</h3><p>Your last reps should feel challenging, with only <b>1–2 good reps left</b> in reserve. If the reps at the top of your range feel easy, the weight is too light.</p></div>
+    </div>
+    <div class="rule">
+      <span class="tag">Rule 2</span>
+      <div><h3>Double progression</h3><p>Keep the same weight until you can cleanly hit the <b>top of the rep range on all sets</b>. Next session, add the smallest available increment—usually <b>1–2.5 kg / 2.5–5 lb</b>—and return to the bottom of the range.</p></div>
+    </div>
+    <div class="rule warm">
+      <span class="tag">Rule 3</span>
+      <div><h3>Warm up efficiently in 5 minutes</h3><p>Use the warm-up listed above: 3 minutes of brisk walking or cycling, 10 bodyweight squats, 10 glute bridges, then one light ramp-up set at 50% of your working weight before the first exercise.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  This is general training guidance, not medical advice. Adjust the movements to your experience and equipment. Stop if you feel sharp or worsening pain, and seek advice from a qualified health professional when needed.
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {matches:false};
+  var clips = Array.prototype.slice.call(document.querySelectorAll("video.clip"));
+  var observer = null;
+
+  function vids(root){ return root.querySelectorAll("video.clip"); }
+  function shown(v){
+    for(var el=v.parentNode;el && el!==document;el=el.parentNode){
+      if(el.classList && (el.classList.contains("ex") || el.classList.contains("sess")) && !el.classList.contains("open")) return false;
+    }
+    return true;
+  }
+  function visible(v){
+    if(v.__seen===false) return false;
+    var r=v.getBoundingClientRect();
+    return r.width>0 && r.height>0 && r.bottom>0 && r.top<window.innerHeight;
+  }
+  function play(v,userInitiated){
+    if(reduce.matches && !userInitiated){ v.controls=true; return; }
+    if(!v.__open || !visible(v)) return;
+    var p;
+    try{ p=v.play(); }
+    catch(e){ if(e && e.name==="NotAllowedError") v.controls=true; return; }
+    if(p && p.catch) p.catch(function(e){
+      /* A pause racing play can cause AbortError; that is expected. */
+      if(e && e.name==="NotAllowedError") v.controls=true;
+    });
+  }
+  function settle(v){
+    setTimeout(function(){
+      if(v.__open && shown(v) && visible(v)) play(v,false);
+    },360);
+  }
+  function setLive(root){
+    var list=vids(root);
+    for(var i=0;i<list.length;i++){
+      var v=list[i];
+      if(shown(v)){
+        v.__open=true;
+        if(v.preload!=="auto") v.preload="auto";
+        if(reduce.matches){ v.controls=true; v.pause(); }
+        else if(v.__seen!==false) play(v,false);
+        else settle(v);
+      }else{
+        v.__open=false;
+        v.pause();
+      }
+    }
+  }
+
+  /* Autoplay only while the clip is both inside an open panel and on screen. */
+  if("IntersectionObserver" in window){
+    observer=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var v=entry.target;
+        v.__seen=entry.isIntersecting;
+        if(!v.__open) return;
+        if(entry.isIntersecting && visible(v)) play(v,false);
+        else v.pause();
+      });
+    },{threshold:0.15});
+    clips.forEach(function(v){ observer.observe(v); });
+  }
+
+  clips.forEach(function(v){
+    if(reduce.matches) v.controls=true;
+    /* A deliberate tap can start playback even when reduced motion is requested. */
+    v.addEventListener("click",function(){
+      if(v.paused) play(v,true);
+      else v.pause();
+    });
+  });
+
+  function bindAccordion(button,itemSelector){
+    var item=button.closest(itemSelector);
+    if(!item) return;
+    button.addEventListener("click",function(){
+      var open=item.classList.toggle("open");
+      button.setAttribute("aria-expanded",open ? "true" : "false");
+      setLive(item);
+    });
+  }
+  document.querySelectorAll(".ex-head").forEach(function(button){ bindAccordion(button,".ex"); });
+  /* Supports nested .sess panels without changing the outer accordion behaviour. */
+  document.querySelectorAll(".sess-head").forEach(function(button){ bindAccordion(button,".sess"); });
+
+  function motionChange(){
+    clips.forEach(function(v){
+      if(reduce.matches){ v.controls=true; v.pause(); }
+    });
+    if(!reduce.matches) setLive(document);
+  }
+  if(reduce.addEventListener) reduce.addEventListener("change",motionChange);
+  else if(reduce.addListener) reduce.addListener(motionChange);
+
+  /* Markup starts collapsed; this also handles any server-added open panel safely. */
+  document.querySelectorAll(".ex.open,.sess.open").forEach(function(item){ setLive(item); });
+})();
+</script>
+
+</body>
+</html>

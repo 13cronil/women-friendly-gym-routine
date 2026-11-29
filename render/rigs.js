@@ -1,0 +1,69 @@
+// Shared gym equipment and hand-attachment helpers.
+import * as THREE from 'three';
+import { V, box, dumbbell, holdDB } from './engine.js';
+
+export function flatBench(st, { x = -0.17, y = 0.4, length = 1.24, width = 0.4 } = {}) {
+  const m = st.mats;
+  const pad = box(st, length, 0.08, width, m.pad, 0.03);
+  pad.position.set(x, y, 0);
+  const rail = box(st, length - 0.14, 0.05, 0.08, m.graphite, 0.01);
+  rail.position.set(x, y - 0.065, 0);
+  for (const dx of [-length * 0.39, length * 0.39]) {
+    const leg = box(st, 0.06, y - 0.08, 0.06, m.graphite, 0.01);
+    leg.position.set(x + dx, (y - 0.08) / 2, 0);
+    const foot = box(st, 0.07, 0.04, width + 0.15, m.graphite, 0.01);
+    foot.position.set(x + dx, 0.02, 0);
+  }
+}
+
+export function seatedBench(st) {
+  flatBench(st, { x: -0.03, y: 0.44, length: 0.58, width: 0.44 });
+  const back = box(st, 0.1, 0.82, 0.46, st.mats.pad, 0.035);
+  back.position.set(-0.27, 0.87, 0);
+  back.rotation.z = -0.08;
+  const support = box(st, 0.05, 0.64, 0.08, st.mats.graphite, 0.01);
+  support.position.set(-0.25, 0.67, 0);
+}
+
+export function inclineBench(st) {
+  const m = st.mats;
+  const pad = box(st, 1.08, 0.09, 0.48, m.pad, 0.035);
+  pad.position.set(-0.03, 0.69, 0);
+  pad.rotation.z = 0.8;
+  const rail = box(st, 0.92, 0.05, 0.08, m.graphite, 0.01);
+  rail.position.set(-0.03, 0.62, 0);
+  rail.rotation.z = 0.8;
+  const rear = box(st, 0.06, 0.53, 0.06, m.graphite, 0.01);
+  rear.position.set(-0.42, 0.265, 0);
+  const front = box(st, 0.06, 0.72, 0.06, m.graphite, 0.01);
+  front.position.set(0.3, 0.36, 0);
+  for (const x of [-0.46, 0.32]) {
+    const foot = box(st, 0.1, 0.04, 0.65, m.graphite, 0.01);
+    foot.position.set(x, 0.02, 0);
+  }
+}
+
+export function twoDumbbells(st) {
+  const right = dumbbell(st), left = dumbbell(st);
+  return {
+    update(J) {
+      holdDB(right, J.hand.R);
+      holdDB(left, J.hand.L);
+    },
+  };
+}
+
+export function rightDumbbell(st) {
+  const db = dumbbell(st);
+  return { update(J) { holdDB(db, J.hand.R); } };
+}
+
+export function centredDumbbell(st, { length = 0.24, radius = 0.065 } = {}) {
+  const db = dumbbell(st, length, radius);
+  return {
+    update(J) {
+      db.position.copy(J.hand.R.G).add(J.hand.L.G).multiplyScalar(0.5);
+      db.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(0, 0, 1)));
+    },
+  };
+}

@@ -1,0 +1,8 @@
+node_modules/
+.venv/
+.cache/
+render/out/
+__pycache__/
+*.pyc
+.DS_Store
+*:Zone.Identifier
