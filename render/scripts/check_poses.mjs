@@ -19,6 +19,7 @@ for (const name of ORDER) {
   }
   warnings.length = 0;
   let lowFoot = Infinity, previous = null, maxStep = 0;
+  const anatomy = new Set();
   const frames = Math.round(timeline.total * 30);
   for (let i = 0; i <= frames; i++) {
     const t = timeline.total * i / frames;
@@ -26,6 +27,15 @@ for (const name of ORDER) {
     if (spec.pre) spec.pre(p, t, info);
     const J = solve(p);
     lowFoot = Math.min(lowFoot, J.ank.R.y, J.ank.L.y);
+    for (const side of ['R', 'L']) {
+      // A bent knee must protrude towards the toes; otherwise it is hyperextended.
+      const H = J.hip[side], K = J.knee[side], A = J.ank[side];
+      const axis = A.clone().sub(H).normalize();
+      const off = K.clone().sub(H).addScaledVector(axis, -K.clone().sub(H).dot(axis));
+      if (off.length() > 0.04 && off.dot(J.foot[side].toe) < -0.01) anatomy.add(`knee${side} bends backwards`);
+      // Joints must stay above the floor.
+      for (const key of ['knee', 'elb', 'wri', 'hip']) if (J[key][side].y < 0.02) anatomy.add(`${key}${side} below floor`);
+    }
     if (previous) {
       for (const key of ['elb', 'wri', 'knee', 'ank']) for (const side of ['R', 'L']) {
         maxStep = Math.max(maxStep, J[key][side].distanceTo(previous[key][side]));
@@ -40,7 +50,7 @@ for (const name of ORDER) {
   if (spec.pre) { spec.pre(base, 0, start.info); spec.pre(start.p, 0, start.info); }
   const loopMatches = JSON.stringify(solve(base)) === JSON.stringify(solve(start.p));
   if (!loopMatches) failed = true;
-  const unique = [...new Set(warnings)];
+  const unique = [...new Set(warnings), ...anatomy];
   if (unique.length) failed = true;
   console.log(name.padEnd(26), `T=${timeline.total.toFixed(2)}`, `minAnkle=${lowFoot.toFixed(3)}`, `maxStep=${maxStep.toFixed(3)}m`, loopMatches ? 'loop=OK' : 'LOOP=MISMATCH', continuous ? '' : 'DISCONTINUITY', unique.slice(0, 4).join(' | '));
 }

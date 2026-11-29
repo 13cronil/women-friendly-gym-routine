@@ -5,6 +5,7 @@ from _serve import serve
 from render import ORDER, launch_browser
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
+VERSION = (DOCS.parent / "VERSION").read_text().strip()
 OUT = Path(__file__).resolve().parents[1] / "out"
 
 
@@ -26,6 +27,8 @@ def main():
                 assert page.evaluate("document.querySelectorAll('.open').length") == 0, "A panel starts expanded"
                 slugs = page.eval_on_selector_all("video.clip", "videos => videos.map(v => v.dataset.clip)")
                 assert slugs == ORDER, f"Page clips differ from renderer: {slugs}"
+                badge = page.evaluate("(() => { const a = document.getElementById('site-version'); return a && [a.dataset.version, a.textContent, a.getBoundingClientRect().height > 0]; })()")
+                assert badge and badge[0] == VERSION and badge[1].startswith(f"v{VERSION}") and badge[2], f"Footer version badge wrong: {badge}"
                 overflow = page.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth")
                 assert overflow == 0, f"Horizontal overflow: {overflow}px"
                 for slug in slugs:
@@ -38,7 +41,7 @@ def main():
                         failures.append(f"{theme}/{slug}: {state}")
                     video.evaluate("v => v.closest('.ex').querySelector(':scope > .ex-head').click()")
                 page.screenshot(path=str(OUT / f"page_{theme}.png"), full_page=True)
-                print(theme, f"clips={len(slugs)}", f"overflow={overflow}px", f"errors={errors}", f"missing={missing}")
+                print(theme, f"version={badge[1]}", f"clips={len(slugs)}", f"overflow={overflow}px", f"errors={errors}", f"missing={missing}")
                 failures.extend(f"{theme}: {item}" for item in errors + missing)
                 page.close()
             reduced = browser.new_page(viewport={"width": 390, "height": 900}, reduced_motion="reduce")

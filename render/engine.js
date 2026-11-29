@@ -25,6 +25,7 @@ export const PAL = {
 const lerp = (a, b, t) => a + (b - a) * t;
 export const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 export const easeOut = t => 1 - Math.pow(1 - t, 3);
+export const easeIn = t => t * t * t;
 const vec = a => V(a[0], a[1], a[2]);
 const mir = (a, s) => a && [a[0], a[1], a[2] * s];
 function orth(v, axis) { const o = v.clone().addScaledVector(axis, -v.dot(axis)); return o; }
@@ -109,7 +110,26 @@ export function solve(p) {
     J.foot[k] = { A: An, toe, up };
   }
   J.shoC = shoC;
+  J.lat = Zv.clone();
+  if (p.rootAngle) rotateJoints(J, vec(p.rootAxis || [1, 0, 0]).normalize(), p.rootAngle, vec(p.rootPivot || [0, 0, 0]));
   return J;
+}
+
+// Rigidly rotate a solved pose about a world pivot (e.g. to lay the figure on its side).
+const POINTS = ['P', 'mid', 'top', 'neck0', 'neck1', 'headC', 'shoC'];
+const DIRS = ['uh', 'fh', 'lat'];
+function rotateJoints(J, axis, angle, pivot) {
+  const q = new THREE.Quaternion().setFromAxisAngle(axis, angle);
+  const pt = v => v.sub(pivot).applyQuaternion(q).add(pivot);
+  const dir = v => v.applyQuaternion(q);
+  POINTS.forEach(k => pt(J[k])); DIRS.forEach(k => dir(J[k]));
+  ['u1', 'u2', 'f1', 'f2'].forEach(k => dir(J.T[k]));
+  for (const k of ['R', 'L']) {
+    for (const g of ['sho', 'elb', 'wri', 'hip', 'knee', 'ank']) pt(J[g][k]);
+    const h = J.hand[k]; [h.hd, h.hn, h.ht].forEach(dir); pt(h.G);
+    if (h.W !== J.wri[k]) pt(h.W);
+    const f = J.foot[k]; [f.toe, f.up].forEach(dir); if (f.A !== J.ank[k]) pt(f.A);
+  }
 }
 
 // ---------- scene ----------
@@ -353,7 +373,7 @@ export function sampleAt(spec, tl, t) {
   let i = 0, t0 = 0;
   while (t0 + spec.segs[i].d <= t && i < spec.segs.length - 1) { t0 += spec.segs[i].d; i++; }
   const seg = spec.segs[i]; const u = Math.min(1, (t - t0) / seg.d);
-  const e = seg.ease === 'lin' ? u : seg.ease === 'out' ? easeOut(u) : ease(u);
+  const e = seg.ease === 'lin' ? u : seg.ease === 'out' ? easeOut(u) : seg.ease === 'in' ? easeIn(u) : ease(u);
   const A = tl.poses[(i - 1 + tl.poses.length) % tl.poses.length], B = tl.poses[i];
   const p = {};
   for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
@@ -404,7 +424,7 @@ class Torso {
       for (let j = 0; j < NR; j++) {
         const th = j / NR * Math.PI * 2, cs = Math.cos(th), sn = Math.sin(th), e = 2 / 2.6;
         const px = Math.sign(cs) * Math.pow(Math.abs(cs), e) * dx, pz = Math.sign(sn) * Math.pow(Math.abs(sn), e) * wz;
-        pos[k++] = c.x + f.x * (px + fwd) + pz * Zv.x; pos[k++] = c.y + f.y * (px + fwd) + pz * Zv.y; pos[k++] = c.z + f.z * (px + fwd) + pz * Zv.z;
+        pos[k++] = c.x + f.x * (px + fwd) + pz * J.lat.x; pos[k++] = c.y + f.y * (px + fwd) + pz * J.lat.y; pos[k++] = c.z + f.z * (px + fwd) + pz * J.lat.z;
       }
     }
     this.geo.attributes.position.needsUpdate = true; this.geo.computeVertexNormals(); this.geo.computeBoundingSphere();

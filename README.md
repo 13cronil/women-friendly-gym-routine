@@ -15,6 +15,9 @@ There is no frontend framework or build step. The canonical page is `docs/index.
 ## Project layout
 
 ```text
+VERSION                  # current release (SemVer), shown in the page footer
+CHANGELOG.md             # release notes per tag
+scripts/release.py       # stamps the version into docs/index.html and creates tags
 docs/
   index.html             # programme content, styling and video behaviour
   v/                     # generated MP4, WebM and poster files
@@ -24,7 +27,8 @@ render/
   exercises.js           # one EX.<slug> choreography spec per clip
   main.js                # browser capture harness at ?ex=<slug>
   scripts/
-    check_poses.mjs      # IK, loop-boundary and joint-continuity checks
+    check_poses.mjs      # IK, loop-boundary, continuity and basic anatomy checks
+    inspect_pose.mjs     # print joint positions/angles at each segment end
     stills.py            # four-frame previews and a contact sheet
     render.py            # deterministic video capture and encoding
     check_page.py        # phone-width light/dark/media smoke test
@@ -111,7 +115,20 @@ Omit the clip name to preview or render all 15 clips. Full renders take much lon
 - `pre(p, t, info)` can solve contact constraints before IK. `pelvisFor(p, shoulderCentre)` is useful when the shoulders must stay supported.
 - `props(st)` may create equipment and return `update(J, p, info, t)` for per-frame attachment.
 - Keep chips and callouts short: overlay labels do not wrap.
-- Pose checks catch over-reach, not every visual intersection. Always inspect the stills and rendered loop.
+- Pose checks catch over-reach, backwards knees and joints below the floor, not every visual intersection. Always inspect the stills and rendered loop.
+- Standing poses spread `STAND` (pelvis y 0.955 = soft knee). Lower pelvis heights put the figure in a hidden quarter squat.
+- `rootAngle`/`rootAxis`/`rootPivot` rigidly rotate the solved figure (used to lay the side plank on its side); author the pose upright and convert world contacts with `pre`.
+
+## Versioning and releases
+
+Releases follow [Semantic Versioning](https://semver.org/) and are git tags (`v1.1.0`, …). `VERSION` is the single source of truth; the page footer shows it with a link to the release, and media URLs carry `?v=<version>` so browsers fetch re-rendered clips.
+
+1. Bump `VERSION` (patch for copy/fixes, minor for new or reworked clips, major for a new programme) and add a `CHANGELOG.md` entry.
+2. `python scripts/release.py` — stamps the footer badge and media cache-busters.
+3. Commit, then `python scripts/release.py --tag` — refuses a dirty tree or an existing tag.
+4. `git push origin main --follow-tags`, optionally `gh release create vX.Y.Z --notes-from-tag`.
+
+`python scripts/release.py --check` (also asserted by `check_page.py`) verifies the page matches `VERSION`.
 
 ## Publish with GitHub Pages
 
